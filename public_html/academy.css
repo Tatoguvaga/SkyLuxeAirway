@@ -51,3 +51,9 @@
 #school #judgement,#school .transmission{margin:18px 0;padding:14px;background:#061322;border-left:3px solid #73dce3;color:#ddf7ff;font-size:1rem}
 #school .transmission{font:bold 1.15rem/1.7 monospace;color:#74e9c5}
 @media(max-width:500px){#school .hot{width:29px;height:29px;font-size:14px;line-height:24px}#school .chips{grid-template-columns:1fr 1fr}}
+
+#school .conceptos div{padding:12px 0;border-bottom:1px solid #ffffff20}
+#school .conceptos dt{font-weight:700;color:#ffcb78}
+#school .conceptos dd{margin:4px 0 0;color:#d4dfef;line-height:1.6}
+#school .caso{border-left:4px solid #ffcb78}
+#school .caso p{margin:0;white-space:pre-line}

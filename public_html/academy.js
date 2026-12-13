@@ -64,12 +64,14 @@ function level(n){
 }
 function lesson(k){
  const l=lessons[k],next=ids[ids.indexOf(k)+1];
- page(href('nivel/'+l.level,'Nivel '+l.level+' · '+l.group,'eyebrow')+'<h1>'+esc(l.title)+'</h1><p>Objetivo · Reconocer y explicar '+esc(l.terms.slice(0,3).map(t=>t[0]).join(', '))+'.</p>'+
+ page(href('nivel/'+l.level,'Nivel '+l.level+' · '+l.group,'eyebrow')+'<h1>'+esc(l.title)+'</h1>'+
+ '<h2>1. Explicación del tema</h2><p>'+esc(l.body)+'</p>'+
  (resource(l.image)?'<img alt="'+esc(l.title)+'" referrerpolicy="no-referrer" src="'+esc(l.image)+'">':'')+
- '<h2>Aprende</h2><p>'+esc(l.body)+'</p>'+labs.section(k,l)+
- '<h2>Repaso de conceptos</h2><p>Intenta recordar cada significado antes de abrirlo.</p>'+l.terms.map(([a,b])=>'<details><summary>'+esc(a)+'</summary>'+esc(b)+'</details>').join('')+
- '<h2>Bibliografía y recursos</h2>'+l.refs.map(([a,b])=>link(b,a)).join('')+link(l.pdf,'Material de lectura · PDF')+'<small>Consulta · '+esc(l.date)+' · Texto didáctico de SkyLuxe.</small>'+
- '<h2>Evalúate</h2><p>Responde cinco preguntas. Necesitas cuatro aciertos para aprobar.</p><div class="actions"><button id="done" class="btn gold">'+(data.done.includes(k)?'✓ Completada':'Marcar como estudiada')+'</button>'+examBtn('lesson:'+k,5)+'</div>'+
+ '<dl class="conceptos">'+l.terms.map(([a,b])=>'<div><dt>'+esc(a)+'</dt><dd>'+esc(b)+'</dd></div>').join('')+'</dl>'+
+ '<details><summary>Bibliografía y recursos</summary>'+l.refs.map(([a,b])=>link(b,a)).join('')+link(l.pdf,'Material de lectura · PDF')+'<small>Consulta · '+esc(l.date)+' · Texto didáctico de SkyLuxe.</small></details>'+
+ '<h2>2. Ejemplo resuelto</h2><div class="panel caso"><p>'+esc(l.example)+'</p></div>'+labs.section(k,l)+
+ '<div class="actions"><button id="done" class="btn">'+(data.done.includes(k)?'✓ Completada':'Marcar como estudiada')+'</button></div>'+
+ '<h2>4. Examen de la lección</h2><p>Responde cinco preguntas. Necesitas cuatro aciertos para aprobar.</p><div class="actions">'+href('examen/lesson:'+k,passed('lesson:'+k)?'Repetir examen':'Empezar examen','btn gold')+'</div>'+
  (next?href('leccion/'+next,'Siguiente · '+lessons[next].title,'textlink'):href('progreso','Ver progreso')),'read');
  labs.attach(k,l);
  $('done').onclick=()=>run(async()=>{
@@ -190,7 +192,7 @@ function route(){
 }
 async function load(){
  const seq=++serial;
- if(!base)base=await (await fetch('academy.json')).json();
+ if(!base)base=await (await fetch('academy.json?v=curso39')).json();
  let result;
  try{result=await api.request('academy_list')}catch{}
  if(seq!==serial)return;

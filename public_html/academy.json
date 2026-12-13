@@ -13,7 +13,7 @@
       "level": 1,
       "group": "Anatomía y fuerzas",
       "body": "Imagina que apagas la imagen exterior del simulador. Para reconocer un avión piensa en cómo se sostiene, se mueve y se controla. Un ala fija produce sustentación cuando el aire circula a su alrededor. Un planeador también puede volar sin un motor en marcha.",
-      "example": "Compara una avioneta con un helicóptero. Identifica qué superficie se mueve para generar sustentación en cada uno.",
+      "example": "Desde la ventanilla ves pasar un planeador. Sigue en el aire aunque carece de motor. Al avanzar, el aire fluye alrededor de sus alas y genera sustentación. En aire quieto va perdiendo altura para mantener su velocidad.",
       "terms": [
         [
           "Aeronave",
@@ -52,7 +52,7 @@
       "level": 1,
       "group": "Anatomía y fuerzas",
       "body": "Recorre una avioneta desde el morro hasta la cola. Las alas transmiten cargas a la estructura central. Las superficies de cola aportan estabilidad y control. Durante el rodaje, el peso descansa en el tren.",
-      "example": "Abre la vista exterior y localiza dónde se unen las alas y dónde se apoya el avión al estacionar.",
+      "example": "En una foto lateral de un avión de pasajeros, las ventanas recorren el fuselaje. Los motores cuelgan bajo las alas y las ruedas asoman por debajo. Si sigues la fila de ventanas hasta la cola, llegas al empenaje, que ayuda a estabilizar el avión.",
       "terms": [
         [
           "Fuselaje",
@@ -91,7 +91,7 @@
       "level": 1,
       "group": "Anatomía y fuerzas",
       "body": "En un vuelo recto, horizontal y a velocidad constante, las fuerzas se equilibran. En el modelo sencillo, el empuje compensa la resistencia y la sustentación compensa el peso. Si la fuerza neta cambia, también cambia la velocidad o su dirección.",
-      "example": "Dibuja cuatro flechas para un vuelo nivelado. Si el empuje aumenta y las demás fuerzas se mantienen un instante, ¿hacia dónde cambia la velocidad?",
+      "example": "Imagina un avión de perfil en vuelo horizontal. El empuje hacia delante es de 800 N y la resistencia hacia atrás también es de 800 N. Las dos fuerzas verticales se compensan. Si el empuje sube a 900 N y las demás fuerzas se mantienen un instante, quedan 100 N hacia delante. El avión empieza a acelerar.",
       "terms": [
         [
           "Peso",
@@ -130,7 +130,7 @@
       "level": 1,
       "group": "Movimiento y medidas",
       "body": "Imagina tres varillas que se cruzan en el centro de gravedad. Una une morro y cola, otra conecta las puntas de las alas y la tercera atraviesa la cabina de arriba abajo. Los giros alrededor de ellas se llaman movimientos angulares.",
-      "example": "Desde la vista trasera observa un alabeo. Una punta de ala sube y la otra baja mientras el avión gira sobre el eje longitudinal.",
+      "example": "Observas un avión desde atrás. El ala derecha baja y la izquierda sube. Imagina una línea que atraviesa el avión desde el morro hasta la cola. Las alas giran alrededor de esa línea, así que estás viendo alabeo.",
       "terms": [
         [
           "Alabeo",
@@ -169,7 +169,7 @@
       "level": 1,
       "group": "Movimiento y medidas",
       "body": "Los mandos cambian las fuerzas que actúan sobre la estructura. En un avión convencional las superficies principales permiten controlar tres rotaciones. Los dispositivos secundarios modifican el perfil o alivian esfuerzos de mando.",
-      "example": "En la cámara exterior del simulador, observa cuáles se mueven en sentidos opuestos y cuáles bajan juntas.",
+      "example": "En una repetición a cámara lenta, el alerón derecho sube y el izquierdo baja. En este ejemplo disminuye la sustentación del ala derecha y aumenta la de la izquierda. Esa diferencia inicia un alabeo hacia la derecha.",
       "terms": [
         [
           "Alerones",
@@ -208,7 +208,7 @@
       "level": 1,
       "group": "Movimiento y medidas",
       "body": "Una aeronave se puede clasificar por el número de motores y por cómo genera empuje. Son criterios independientes. El DA62 y el A320 tienen dos motores, aunque transforman la energía de forma distinta.",
-      "example": "Agrupa el C172, el DA62 y el A320 del juego por número de motores. Después identifica cuáles llevan hélice exterior.",
+      "example": "Comparas un avión con dos motores de pistón y otro con dos turbohélices. Ambos son bimotores porque cuentan con dos motores. Para distinguir cómo producen potencia necesitas mirar el tipo de motor, además de contar las hélices.",
       "terms": [
         [
           "Monomotor",
@@ -247,7 +247,7 @@
       "level": 1,
       "group": "Movimiento y medidas",
       "body": "Separa siempre distancia, velocidad y tiempo. A 120 nudos de velocidad sobre el suelo recorres 120 millas náuticas en una hora. En media hora son 60. Para la dimensión vertical muchos instrumentos usan pies.",
-      "example": "En Herramientas de vuelo introduce 90 NM y 180 kt. Comprueba que obtienes 30 minutos.",
+      "example": "En la pantalla lees 120 kt de velocidad sobre el suelo y 30 NM hasta el destino. A ese ritmo recorres 120 millas náuticas en 60 minutos, es decir, 2 por minuto. Las 30 millas se cubren en 15 minutos.",
       "terms": [
         [
           "NM",
@@ -286,7 +286,7 @@
       "level": 2,
       "group": "Pitot, estática y actitud",
       "body": "El anemómetro compara la presión total que recoge el tubo Pitot con la presión estática. La diferencia se relaciona con la velocidad respecto al aire. El viento puede cambiar el tiempo de llegada sin mover apenas la aguja.",
-      "example": "En un vuelo virtual compara la indicación del anemómetro con la velocidad del GPS al cambiar el viento.",
+      "example": "En una animación, la presión total pasa de 1004 a 1009 hPa mientras la estática permanece en 1000 hPa. La diferencia aumenta de 4 a 9 hPa. El anemómetro convierte esa diferencia mayor en una indicación de velocidad más alta.",
       "terms": [
         [
           "Pitot",
@@ -325,7 +325,7 @@
       "level": 2,
       "group": "Pitot, estática y actitud",
       "body": "La línea del horizonte representa la referencia local. Compara el avión simbólico con esa línea para leer inclinación y cabeceo. Una actitud de morro alto puede coincidir con una pérdida de altura.",
-      "example": "Pausa una escena y compara el horizonte de la pantalla con el exterior. Revisa también el variómetro para determinar si ganas altura.",
+      "example": "El avión simbólico aparece por encima de la línea del horizonte y la escala de alabeo marca cero. El morro apunta por encima del horizonte y las alas están niveladas. Para saber si además gana altura, observarías cómo cambia la altitud.",
       "terms": [
         [
           "Actitud",
@@ -364,7 +364,7 @@
       "level": 2,
       "group": "Pitot, estática y actitud",
       "body": "El altímetro barométrico traduce presión estática en una indicación de altitud. El valor depende de la presión seleccionada. A presión exterior constante, aumentar el ajuste hace subir la indicación. El relieve puede cambiar sin que se mueva la aguja.",
-      "example": "Prueba el altímetro de esta lección con 1003 y 1023 hPa. Observa qué cambia aunque el avión permanezca quieto.",
+      "example": "En el simulador, el altímetro indica 3500 ft sobre el nivel medio del mar. El terreno justo debajo está a 1200 ft sobre esa misma referencia. La separación vertical aproximada es de 3500 menos 1200, es decir, 2300 ft.",
       "terms": [
         [
           "Ventana barométrica",
@@ -403,7 +403,7 @@
       "level": 2,
       "group": "Orientación y velocidades",
       "body": "En el coordinador clásico, la silueta se mueve con el alabeo inicial y después muestra la razón de viraje. La bola responde a las aceleraciones laterales. El instrumento no proporciona una lectura directa de los grados de inclinación.",
-      "example": "Observa un viraje estabilizado con la bola centrada. Compara la silueta con la escala de inclinación del horizonte artificial.",
+      "example": "En una repetición, el rumbo cambia de 090° a 150° en 20 segundos con la bola centrada. Son 60° en 20 segundos, equivalentes a 3° por segundo. El viraje es coordinado y de razón estándar.",
       "terms": [
         [
           "Bola",
@@ -442,7 +442,7 @@
       "level": 2,
       "group": "Orientación y velocidades",
       "body": "La escala de rumbo recorre una circunferencia. El norte coincide con 000° o 360°, y al avanzar en sentido horario aparecen este, sur y oeste. La marca superior indica hacia dónde apunta el morro.",
-      "example": "Compara 350° con 010°. El giro más corto entre ambos es de 20° pasando por el norte.",
+      "example": "El indicador marca 350° y después 010° al girar a la derecha. Hay 10° hasta el norte y otros 10° hasta el rumbo final. El cambio total es de 20° porque la escala vuelve a empezar al pasar por el norte.",
       "terms": [
         [
           "Norte",
@@ -481,7 +481,7 @@
       "level": 2,
       "group": "Orientación y velocidades",
       "body": "El indicador de velocidad vertical estima la variación de altitud por minuto. En instrumentos clásicos hay un pequeño retraso. El valor puede ser cero tanto a 3000 como a 9000 pies si la altitud permanece constante.",
-      "example": "A un régimen de −500 ft/min durante tres minutos, calcula la altura perdida y comprueba la respuesta con el altímetro.",
+      "example": "A las 10:00 el altímetro marca 4000 ft y el variómetro indica un ascenso constante de 500 ft/min. Dos minutos después se han ganado 1000 ft. El altímetro marcará aproximadamente 5000 ft.",
       "terms": [
         [
           "VSI",
@@ -520,7 +520,7 @@
       "level": 2,
       "group": "Orientación y velocidades",
       "body": "El avión vuela en una masa de aire que también se mueve. La TAS mide el movimiento relativo a esa masa. La GS combina el desplazamiento del avión y el del aire sobre la Tierra. La IAS procede del sistema de presión.",
-      "example": "Con 150 kt de TAS y viento de cara directo de 20 kt, la GS ideal es 130 kt. Usa esta última para estimar la duración.",
+      "example": "En una animación, el avión avanza a 120 kt respecto al aire y recibe 20 kt de viento de cara. Recorre el suelo a 100 kt. Si el viento pasa a soplar desde atrás con la misma intensidad, la velocidad sobre el suelo aumenta a 140 kt.",
       "terms": [
         [
           "IAS",
@@ -559,7 +559,7 @@
       "level": 3,
       "group": "Presión y observaciones",
       "body": "El aire tiene masa. La columna que hay encima de un punto contribuye a la presión que medimos allí. Al subir queda menos aire por encima. La densidad también depende de la temperatura.",
-      "example": "Imagina dos aeródromos a distinta elevación en una atmósfera estándar. El más alto presenta menor presión local.",
+      "example": "En dos partes del mapa ves isobaras de 1008 y 1012 hPa. En la primera están separadas por 40 km y en la segunda por 80 km. El mismo cambio de presión ocurre en la mitad de distancia en la primera zona, así que allí el gradiente es el doble.",
       "terms": [
         [
           "Barómetro",
@@ -602,7 +602,7 @@
       "level": 3,
       "group": "Presión y observaciones",
       "body": "Con el QNH local, un altímetro ideal en el aeropuerto marca aproximadamente la elevación del campo. Con QFE marcaría cero en el punto de referencia. QNE se relaciona con la altitud de presión indicada allí al usar el ajuste estándar.",
-      "example": "Si el campo está a 1200 ft, compara la indicación esperada en tierra con QNH y QFE. Convierte el valor estándar con la herramienta QNH.",
+      "example": "El aeropuerto virtual está a 600 ft sobre el nivel del mar. En tierra, con el QNH local, el altímetro indica aproximadamente 600 ft. Con el QFE del campo indica cerca de cero. El avión sigue en el mismo sitio y solo cambia la referencia.",
       "terms": [
         [
           "QNH",
@@ -645,7 +645,7 @@
       "level": 3,
       "group": "Presión y observaciones",
       "body": "Un METAR es una observación meteorológica de aeródromo. Divide el mensaje en grupos antes de interpretarlo. En esta práctica usamos grupos europeos simplificados. La Z de la hora señala UTC.",
-      "example": "Lee 121250Z 27012KT 9999 SCT025 18/12 Q1014. Es el día 12 a las 12:50 UTC. Hay viento del oeste y una capa dispersa.",
+      "example": "En el fragmento 121250Z 27012KT 9999 SCT025 Q1014, la observación es del día 12 a las 12:50 UTC. El viento viene del oeste a 12 kt, la visibilidad es de al menos 10 km, hay nubes dispersas a 2500 ft sobre el aeródromo y el QNH es de 1014 hPa.",
       "terms": [
         [
           "121250Z",
@@ -688,7 +688,7 @@
       "level": 3,
       "group": "Pronósticos y fenómenos",
       "body": "El TAF describe las condiciones previstas para un aeródromo durante un intervalo. Separa la hora de emisión del periodo de validez. Los grupos de cambio indican cuándo cabe esperar condiciones distintas.",
-      "example": "En TEMPO 1214/1218 SHRA se prevén chubascos temporales entre las 14 y las 18 UTC del día 12. No implica lluvia continua.",
+      "example": "Un pronóstico contiene TEMPO 1214/1218 4000 RA. El día 12 entre las 14 y las 18 UTC se prevén periodos temporales de lluvia con 4000 m de visibilidad. El grupo TEMPO indica que esas condiciones pueden aparecer por intervalos dentro de esas cuatro horas.",
       "terms": [
         [
           "TAF",
@@ -731,7 +731,7 @@
       "level": 3,
       "group": "Pronósticos y fenómenos",
       "body": "La forma de una nube da pistas sobre el movimiento del aire que la creó. Una capa extensa se distingue del crecimiento vertical de una nube convectiva. Las abreviaturas de cantidad describen otra propiedad, la cobertura.",
-      "example": "Compara un cielo cubierto por una capa uniforme con torres convectivas aisladas. Explica por qué el tipo y la cantidad responden a preguntas distintas.",
+      "example": "En una imagen se ven masas blancas con bases casi planas y bordes redondeados, separadas por cielo azul. La forma sugiere cúmulos. En otra, una capa gris uniforme recuerda a los estratos. La forma permite distinguirlas incluso si ambas fotos muestran mucha nubosidad.",
       "terms": [
         [
           "Cirros",
@@ -774,7 +774,7 @@
       "level": 3,
       "group": "Pronósticos y fenómenos",
       "body": "Las corrientes irregulares producen aceleraciones que pueden sentirse como sacudidas. El hielo depositado sobre un perfil altera su forma y afecta al flujo. La temperatura por sí sola no describe la presencia de agua líquida.",
-      "example": "En el menú meteorológico compara un escenario seco y frío con otro que incluya gotas subfundidas. Identifica qué elemento adicional aparece en el segundo.",
+      "example": "Una animación muestra aire que cruza una montaña y después forma remolinos a sotavento. El relieve ha perturbado el flujo, un ejemplo de turbulencia mecánica. En otra escena, el Sol calienta el suelo y se forman corrientes ascendentes por convección.",
       "terms": [
         [
           "Turbulencia mecánica",
@@ -817,7 +817,7 @@
       "level": 3,
       "group": "Pronósticos y fenómenos",
       "body": "El viento se identifica por la dirección de la que procede. Para separarlo en componentes considera el ángulo con el eje elegido y utiliza la misma referencia de norte en ambos datos.",
-      "example": "Prueba 270° de pista y viento desde 300° a 20 kt. La diferencia de 30° da una componente lateral de 10 kt desde la derecha.",
+      "example": "Un avión virtual apunta al norte y el viento llega de 090° a 12 kt. El este queda a su derecha. Como el viento forma un ángulo de 90° con el morro, los 12 kt corresponden a la componente cruzada desde la derecha.",
       "terms": [
         [
           "Viento de 090°",
@@ -860,7 +860,7 @@
       "level": 4,
       "group": "Posición y trayectoria",
       "body": "Una posición necesita dos ángulos. La latitud indica cuánto te separas del ecuador hacia el norte o sur. La longitud mide el desplazamiento angular hacia el este u oeste de Greenwich. Un grado contiene 60 minutos.",
-      "example": "Convierte 41°30′ N a grados decimales. Como 30 dividido por 60 es 0,5, obtienes 41,5° N.",
+      "example": "El punto 41°30′ N, 002°00′ E se sitúa al norte del ecuador y al este de Greenwich. Como 30 minutos de arco equivalen a medio grado, la latitud también puede escribirse como 41,5° N.",
       "terms": [
         [
           "Latitud",
@@ -899,7 +899,7 @@
       "level": 4,
       "group": "Posición y trayectoria",
       "body": "Imagina que atraviesas un río con corriente. Puedes apuntar hacia una orilla y llegar más abajo. Del mismo modo, el viento desplaza al avión mientras vuela. Distingue la orientación del morro, la ruta prevista y la traza real.",
-      "example": "Observa HDG 090° y TRK 100° en el simulador. La trayectoria real queda diez grados a la derecha del rumbo cuando las referencias coinciden.",
+      "example": "En la repetición de un vuelo, el morro apunta a 085° y la línea dibujada en el mapa avanza a 090°, con la misma referencia de norte. El rumbo es 085° y la trayectoria es 090°. La diferencia muestra una deriva de 5° a la derecha.",
       "terms": [
         [
           "Rumbo",
@@ -938,7 +938,7 @@
       "level": 4,
       "group": "Posición y trayectoria",
       "body": "Las reglas de vuelo y las condiciones meteorológicas son dos categorías diferentes. Puedes simular un vuelo IFR bajo un cielo despejado. Para clasificar la escena pregúntate primero qué reglas rigen el vuelo y después qué tiempo hace.",
-      "example": "En una ruta virtual presentada como IFR aparece visibilidad excelente. Identifica qué etiqueta describe las reglas y cuál corresponde a las condiciones visuales.",
+      "example": "En un vuelo virtual con cielo despejado, la ficha del vuelo indica IFR. El cielo despejado describe el tiempo, mientras que IFR identifica las reglas del vuelo. Por eso en este caso pueden coincidir condiciones visuales y un vuelo instrumental.",
       "terms": [
         [
           "VFR",
@@ -977,7 +977,7 @@
       "level": 4,
       "group": "Radioayudas y cartas",
       "body": "Un radial de VOR parte de la estación. El avión puede estar sobre ese radial y volar en distintos sentidos. El DME mide distancia oblicua, de modo que sobre la estación todavía puede indicar una distancia apreciable.",
-      "example": "Imagina un avión a 6076 ft sobre la estación DME, justo en su vertical. La distancia indicada rondaría una milla náutica.",
+      "example": "En el mapa, el avión está justo al este de una estación VOR. La línea que sale de la estación hacia el avión apunta a 090°. Aunque el avión mire hacia el oeste, su posición sigue estando en el radial 090.",
       "terms": [
         [
           "VOR",
@@ -1016,7 +1016,7 @@
       "level": 4,
       "group": "Radioayudas y cartas",
       "body": "RNAV permite seguir trayectorias definidas entre puntos. GPS es una de las fuentes posibles de posición. Un sistema de gestión puede integrar varias fuentes para estimar dónde está el avión.",
-      "example": "Dibuja tres puntos, A, B y C. La ruta tiene dos tramos. Localiza el punto que comparten y explica por qué no necesita una estación física debajo.",
+      "example": "El navegador muestra la secuencia A, B y C. Entre A y B aparece una línea activa. A y B son puntos de paso y la línea representa el tramo que los une. Al pasar B, el siguiente tramo del itinerario será B a C.",
       "terms": [
         [
           "GPS",
@@ -1055,7 +1055,7 @@
       "level": 4,
       "group": "Radioayudas y cartas",
       "body": "Empieza por comprobar el título de la carta, la fecha y la escala. Los colores y símbolos adquieren significado a través de su leyenda. Dos mapas del mismo lugar pueden representar distintos usos y niveles de detalle.",
-      "example": "Compara una carta de ruta y un plano de aeródromo. Decide en cuál buscarías el identificador de una calle de rodaje.",
+      "example": "Quieres localizar la calle de rodaje B de un aeropuerto virtual. En la carta de ruta ves el aeropuerto como un símbolo. Al abrir el plano del aeródromo aparecen las pistas y las calles de rodaje con sus letras. El cambio de escala permite ver el detalle que buscabas.",
       "terms": [
         [
           "Leyenda",
@@ -1094,7 +1094,7 @@
       "level": 5,
       "group": "Construir un itinerario",
       "body": "Divide el recorrido en tramos y anota distancia y GS media para cada uno. Una media aritmética de velocidades puede darte un tiempo equivocado. Calcula la duración de cada tramo y suma los tiempos.",
-      "example": "Un primer tramo de 60 NM a 120 kt dura 30 minutos. El segundo, de 60 NM a 180 kt, dura 20. El total son 50 minutos.",
+      "example": "La ruta virtual mide 150 NM y la velocidad media sobre el suelo es de 100 kt. Dividir 150 entre 100 da 1,5 horas, o 1 hora y 30 minutos. Con salida a las 09:20 UTC, la llegada estimada es a las 10:50 UTC.",
       "terms": [
         [
           "Origen",
@@ -1133,7 +1133,7 @@
       "level": 5,
       "group": "Construir un itinerario",
       "body": "Un alternativo representa otra opción si cambia el plan. En una elección de simulador conviene comparar distancia, tiempo, meteorología, características de las pistas y disponibilidad. La opción más cercana puede presentar las mismas dificultades que el destino.",
-      "example": "En una misión ficticia hay niebla en destino y en el aeropuerto vecino. Identifica qué información adicional buscarías de un tercer campo.",
+      "example": "En un ejercicio, el aeropuerto A queda a 20 NM y el B a 35 NM. Un aviso indica que A estará cerrado a la hora prevista. A queda descartado aunque sea el más cercano. B sigue siendo candidato pendiente de revisar las demás condiciones.",
       "terms": [
         [
           "Alternativo",
@@ -1172,7 +1172,7 @@
       "level": 5,
       "group": "Construir un itinerario",
       "body": "Con consumo constante, multiplica las horas de vuelo por el consumo horario de todos los motores. Separa el trayecto de las cantidades añadidas para otros fines. Los litros miden volumen y los kilogramos miden masa.",
-      "example": "Un consumo conjunto de 40 L por hora durante 90 minutos equivale a 60 L de trayecto. Abre la calculadora y observa qué ocurre al variar la reserva.",
+      "example": "Un modelo virtual consume 24 litros por hora durante 1 hora y 30 minutos. En la primera hora consume 24 litros y en la media hora restante otros 12. Los 36 litros resultantes corresponden únicamente al trayecto del ejercicio.",
       "terms": [
         [
           "Consumo horario",
@@ -1211,7 +1211,7 @@
       "level": 5,
       "group": "Rendimiento y avisos",
       "body": "El tiempo necesario para cambiar de altitud depende de cuántos pies falten y del régimen vertical medio. Para convertir ese tiempo en distancia horizontal necesitas la GS. Una senda de ángulo fijo exige mayor régimen vertical cuando la GS aumenta.",
-      "example": "En Herramientas, baja de 9000 a 3000 ft con 150 kt y 3°. Compara el resultado de 18,84 NM con el de 120 kt. El tiempo cambia y la distancia geométrica se mantiene.",
+      "example": "En la simulación se pasa de 9000 a 3000 ft. Son 6000 ft de diferencia. A 500 ft/min constantes se tarda 12 minutos. Con 120 kt sobre el suelo se recorren 2 NM por minuto, de modo que el descenso ocupa 24 NM en este modelo.",
       "terms": [
         [
           "Diferencia de altitud",
@@ -1250,7 +1250,7 @@
       "level": 5,
       "group": "Rendimiento y avisos",
       "body": "La ubicación de una carga importa además de su peso. Multiplicar cada peso por su distancia con signo a una referencia produce un momento. La suma de momentos dividida por el peso total sitúa el centro de gravedad.",
-      "example": "Coloca dos cargas iguales a uno y tres metros de la referencia. Su centro conjunto queda a dos metros. Mueve la segunda y estima el nuevo punto.",
+      "example": "En una maqueta hay dos masas de 10 kg a 1 y 3 metros de la referencia. Sus momentos son 10 y 30 kg·m. Al dividir el momento total de 40 kg·m entre los 20 kg se obtiene un centro de gravedad a 2 metros de la referencia.",
       "terms": [
         [
           "Datum",
@@ -1289,7 +1289,7 @@
       "level": 5,
       "group": "Rendimiento y avisos",
       "body": "Un aviso puede referirse a una pista, una ayuda o un área. Para entender su alcance identifica el lugar, el intervalo de vigencia y el elemento afectado. Una captura antigua no informa por sí sola del estado actual.",
-      "example": "En el texto ficticio RWY 09/27 CLSD reconoce la pista y el cierre. Sin fechas y horas no puedes saber si coincide con tu vuelo virtual.",
+      "example": "En un aviso ficticio aparece TWY B CLSD. TWY identifica una calle de rodaje, B indica cuál y CLSD significa cerrada. El aviso afecta a la calle B. Para saber cuándo se aplica hay que leer también su periodo de vigencia.",
       "terms": [
         [
           "RWY",
@@ -1328,7 +1328,7 @@
       "level": 6,
       "group": "Lenguaje de radio",
       "body": "Las palabras normalizadas ayudan a distinguir letras que suenan parecidas. Practica por grupos y escucha la palabra completa. En el indicativo virtual SLA reconocerás Sierra, Lima y Alfa.",
-      "example": "A Alfa · B Bravo · C Charlie · D Delta · E Echo · F Foxtrot · G Golf · H Hotel · I India · J Juliett · K Kilo · L Lima · M Mike · N November · O Oscar · P Papa · Q Quebec · R Romeo · S Sierra · T Tango · U Uniform · V Victor · W Whiskey · X X-ray · Y Yankee · Z Zulu.",
+      "example": "El código SLA se lee Sierra, Lima, Alfa. Cada palabra representa una sola letra. Al escuchar la grabación puedes reconstruir el código tomando la inicial de cada palabra.",
       "terms": [
         [
           "Sierra",
@@ -1371,7 +1371,7 @@
       "level": 6,
       "group": "Lenguaje de radio",
       "body": "En la radio virtual conviene distinguir entre recibir un mensaje, aceptar su cumplimiento y solicitar que se repita. Escuchar una palabra familiar no basta para interpretar toda la transmisión.",
-      "example": "Compara ROGER con WILCO. La segunda expresión añade la intención de cumplir. Estas equivalencias son didácticas para simulación.",
+      "example": "En un diálogo grabado se oye SAY AGAIN. El hablante pide que se repita el mensaje. Si hubiera dicho STANDBY, estaría pidiendo esperar. Aunque ambas expresiones interrumpen la conversación, la respuesta esperada es distinta.",
       "terms": [
         [
           "ROGER",
@@ -1414,7 +1414,7 @@
       "level": 6,
       "group": "Lenguaje de radio",
       "body": "Una comunicación tiene un emisor, un destinatario y un contenido. El indicativo permite distinguir qué aeronave recibe un mensaje en una frecuencia compartida. La colación permite detectar una cifra mal entendida.",
-      "example": "Imagina dos vuelos llamados SLA 458 y SLA 485. Anota ambos y compara los dos últimos dígitos antes de atribuirles un mensaje.",
+      "example": "En una grabación ficticia, la torre dice «Sierra Lima Alfa, pista dos siete». El piloto responde «Pista dos siete, Sierra Lima Alfa». El indicativo identifica al destinatario y la repetición de la pista permite comprobar qué entendió.",
       "terms": [
         [
           "Indicativo",
@@ -1457,7 +1457,7 @@
       "level": 6,
       "group": "Espacio y aproximaciones",
       "body": "El espacio aéreo se representa en tres dimensiones. Para saber si un punto está dentro de un volumen hay que comparar la posición horizontal y los límites verticales. La clasificación y los servicios cambian según el país.",
-      "example": "Un sector ficticio empieza a 3000 ft y termina a 6000 ft sobre el mismo datum. Un vuelo a 2500 ft está por debajo aunque su símbolo se vea dentro del contorno.",
+      "example": "Una zona del mapa virtual se extiende desde 2500 hasta 4500 ft sobre el nivel del mar. Dos aviones están dentro del contorno dibujado. El de 3000 ft está dentro del volumen y el de 5000 ft pasa por encima de su límite superior.",
       "terms": [
         [
           "Límite lateral",
@@ -1496,7 +1496,7 @@
       "level": 6,
       "group": "Espacio y aproximaciones",
       "body": "El ILS utiliza señales de equipos terrestres para ofrecer referencias lateral y vertical. Una aproximación RNAV se basa en una trayectoria definida por puntos y criterios publicados. El tipo de guía vertical disponible depende del procedimiento y del equipo.",
-      "example": "En una pantalla de simulación identifica por separado el desvío lateral y el vertical. Dibuja cómo se vería una posición centrada en uno y desplazada en el otro.",
+      "example": "En una captura de un ILS, el indicador lateral está centrado y el vertical está desplazado. El avión coincide con la línea lateral del localizador, pero está separado de la senda vertical. Cada indicador describe una dimensión distinta.",
       "terms": [
         [
           "Localizador",
@@ -1535,7 +1535,7 @@
       "level": 6,
       "group": "Espacio y aproximaciones",
       "body": "En una emergencia simulada distingue el problema observado de la causa supuesta. Repartir tareas, comunicar la información y revisar decisiones evita perder de vista el conjunto. Una puntuación de juego no valida un procedimiento real.",
-      "example": "Después de una partida de MAYDAY escribe tres frases. Describe qué viste, qué dedujiste y qué dato te habría ayudado a decidir mejor.",
+      "example": "Después de una sesión de Mayday, dos jugadores revisan una grabación. Uno había visto un aviso y el otro desconocía su existencia. En el análisis identifican cuándo dejaron de compartir la misma información. Ese momento ayuda a entender la importancia de la comunicación del equipo.",
       "terms": [
         [
           "MAYDAY",

@@ -14,7 +14,10 @@ for(const id of ids){
  const item=lessons[id];lesson(id);
  assert(labs.interactive[id]||labs.targets[id],id);
  assert(!root.innerHTML.includes('Pruébalo en el simulador'));
- assert(root.innerHTML.indexOf('Practica</h2>')<root.innerHTML.indexOf('Evalúate</h2>'));
+ let last=-1;
+ for(const part of ['1. Explicación del tema',esc(item.body),'2. Ejemplo resuelto',esc(item.example),'3. Práctica','id="judgement"','4. Examen de la lección','#examen/lesson:'+id]){
+  const pos=root.innerHTML.indexOf(part);assert(pos>last,id+' '+part);last=pos
+ }
  assert(item.refs.length&&item.refs.every(r=>r[1].startsWith('https://')));
  assert.equal(new Set(item.terms.map(t=>t[0])).size,5);
  assert.equal(questions('lesson:'+id).length,5);
