@@ -15,14 +15,15 @@ h2{font-size:clamp(1.65rem,2.3vw,2.35rem);letter-spacing:-.04em;margin:0 0 22px}
 dialog{background:#101b2c;color:white;border:1px solid #ffffff30;border-radius:18px;width:min(92%,590px);padding:28px;max-height:88dvh}dialog::backdrop{background:#030911ce;backdrop-filter:blur(6px)}dialog h2{margin:15px 0}dialog h3{margin-top:24px}#close{font-size:1.8rem;line-height:1}#content button{margin:4px 4px 4px 0}input{accent-color:#ffc674;width:100%}output{color:#ffcc78;font-size:1.25rem;font-weight:bold}#answer{margin:15px 0}body:has(dialog[open]){overflow:hidden}
 @media(max-width:1080px){#toggle{display:block}header{height:66px}.live{margin-left:auto}nav{display:none;position:absolute;z-index:4;top:66px;background:#101b2c;left:0;right:0;padding:16px 6%;gap:0;flex-direction:column;align-items:start}nav.open{display:flex}nav button,nav a{padding:12px 0}.tiles{grid-template-columns:1fr 1fr}.tile{aspect-ratio:1.35}.hero{background-position:45% center}}
 @media(max-width:620px){.hero{align-items:end;padding-bottom:38px;height:515px;background:linear-gradient(0deg,#080e18 3%,#080e18e8 37%,transparent 70%),url(assets/sky.webp) 72% top/auto 330px no-repeat}.brand{font-size:1.05rem}.brand svg{width:34px;margin-right:4px}.live{padding:6px 10px;font-size:.85rem}h1{font-size:clamp(3.2rem,14vw,5rem)}.hero p{margin:12px 0 20px;font-size:1rem}.btn{padding:11px 13px;font-size:.91rem}.actions{gap:8px}.tiles{gap:10px}.tile{padding:13px;aspect-ratio:.86}.tile small{display:none}.tile strong{font-size:1.02rem}.tile svg{width:23px}#faq{margin:45px auto}summary{font-size:.96rem}.wrap{width:91%}dialog{padding:20px}}
-</style><link rel="stylesheet" href="tools.css"><link rel="stylesheet" href="account.css"></head>
+</style><link rel="stylesheet" href="tools.css?v=18"><link rel="stylesheet" href="account.css"></head>
 <body id="inicio">
 <header class="wrap"><a class="brand" href="index.html#inicio"><svg viewBox="0 0 64 42"><path d="M1 15h28L61 1 36 23H14zm13 11h20l-7 6H21zm15 9L62 8 38 41z"/></svg><span>SKYLUXE<small style="display:block;font: bold .68rem Arial;letter-spacing:4px;color:#ffca75">AIRWAY</small></span></a>
 <nav id="links"><a href="index.html#inicio">Inicio</a><a href="juegos.html">Juegos</a><a href="academia.html">Aprendizaje</a><a href="herramientas.html">Herramientas de vuelo</a><a href="index.html#faq">Preguntas frecuentes</a></nav>
 <a class="live" href="index.html#directos"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M8 7a7 7 0 000 10M16 7a7 7 0 010 10M5 4a11 11 0 000 16M19 4a11 11 0 010 16"/></svg>Directos</a>
 <button id="toggle" aria-expanded="false" aria-label="Menú"><svg viewBox="0 0 24 24"><path d="M2 5h20M2 12h20M2 19h20"/></svg></button></header>
 <main>
-<section class="banner"><div class="wrap"><h1>Herramientas de vuelo</h1><p>Calcula, planifica y mejora tus vuelos.</p></div></section>
+<section class="banner"><div class="wrap"><h1>Herramientas de vuelo</h1><p>Planifica tu vuelo virtual y practica con ejemplos.</p></div></section>
+<section class="wrap browse" aria-label="Buscar herramientas"><div class="searchbar"><input id="findTool" type="search" aria-label="Buscar herramienta" placeholder="Buscar por nombre, unidad o sigla…"><span id="total" aria-live="polite"></span></div><div id="groups"></div></section>
 <div class="wrap" id="catalog"></div>
 </main>
 <footer class="wrap row"><span>ⓘ Uso exclusivo para simulación aérea</span><a href="index.html">Volver al inicio</a></footer>
@@ -32,4 +33,4 @@ dialog{background:#101b2c;color:white;border:1px solid #ffffff30;border-radius:1
 <div id="calc"><div id="fields"></div><div id="results" aria-live="polite"></div><button id="reset">Restablecer valores</button></div>
 <div id="learn" hidden></div><div id="practice" hidden></div>
 <small>Solo para simulación. No utilizar en vuelos reales.</small>
-</dialog><script src="tools.js?v=games1"></script><script src="account.js?v=games1"></script></body></html>
+</dialog><script src="flight.js?v=18"></script><script src="tools.js?v=18"></script><script src="account.js?v=games1"></script></body></html>

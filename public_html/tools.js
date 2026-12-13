@@ -48,8 +48,10 @@ calc:([p,w,v])=>{
  return {'Viento cruzado':num(Math.abs(cross),1)+' kt'+(Math.abs(cross)<.05?'':cross>0?' desde la derecha':' desde la izquierda'),[head<-.05?'Viento de cola':'Viento de cara']:num(Math.abs(head),1)+' kt','Diferencia angular':num(Math.acos(Math.cos(angle))/rad,1)+'°'}
 },lesson:['Introduce el rumbo en grados, por ejemplo 270° para el ejercicio de la pista 27. Usa la dirección desde la que viene el viento y la misma referencia de norte para ambos datos.','Diferencia = dirección del viento − rumbo de pista. Componente lateral = intensidad × seno de la diferencia. Un resultado positivo indica viento desde la derecha.','Componente longitudinal = intensidad × coseno de la diferencia. Un resultado negativo indica viento de cola.']}
 ];
+expandTools();
 function exercise(i){
  const n=2+Math.floor(Math.random()*8);
+ if(tools[i].exercise)return tools[i].exercise(n);
  return [
  ['Desciendes '+n*1000+' ft en 10 minutos. ¿Cuántos ft/min pierdes en valor absoluto?',n*100,'Divide la altura perdida entre 10.'],
  ['Subes '+n*1000+' ft a 500 ft/min. ¿Cuántos minutos tardas?',n*2,'Divide la altura entre 500.'],
@@ -61,7 +63,53 @@ function exercise(i){
 }
 const tabs=[...document.querySelectorAll('.tabs button')],scores=tools.map(()=>[0,0]);
 $('toggle').onclick=()=>$('toggle').setAttribute('aria-expanded',$('links').classList.toggle('open'));
-$('catalog').innerHTML=tools.map((t,i)=>`<button class="card" onclick="openTool(${i})"><span class="heading"><svg viewBox="0 0 24 24"><path d="${t.icon}"/></svg><span><strong>${t.title}</strong>${t.sub}</span></span><span class="art" style="--pos:${20*i}%"></span><span class="open">Abrir herramienta</span></button>`).join('');
+const groups=['Todas',...new Set(tools.map(t=>t.group)),'Favoritas'];
+let current='Todas',favorites=[];
+try{const saved=JSON.parse(localStorage.getItem('sky-tools'));if(Array.isArray(saved))favorites=saved}catch{}
+const clean=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const aliases=['tod top of descent bajar','toc subir','fuel consumo','duración ete eta','presión barométrica','crosswind','tres grados 3 grados senda','nm km mi','meteo','generador de rutas aleatorias','precio gastos','combustible','nudos','tiempo','ángulo','opuesto','fuel masa','ruta distancia'];
+function catalog(){
+ const query=clean($('findTool').value).trim().split(/\s+/);
+ $('groups').innerHTML=groups.map((g,j)=>'<button aria-pressed="'+(g===current)+'" data-group="'+j+'">'+g+'</button>').join('');
+ const cards=tools.map((t,i)=>{
+  const favorite=favorites.includes(i);
+  if(current!=='Todas'&&(current==='Favoritas'?!favorite:t.group!==current))return '';
+  const text=clean([t.title,t.sub,t.group,aliases[i]].join(' '));
+  if(!query.every(s=>text.includes(s)))return '';
+  const art=i<6?'<span class="art" style="--pos:'+20*i+'%"></span>':illustrate(i);
+  return `<article class="toolBox"><button class="card" data-open="${i}"><span class="heading"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="${t.icon}"/></svg><span><strong>${t.title}</strong>${t.sub}</span></span>${art}<span class="open">Abrir herramienta →</span></button><button class="star" data-star="${i}" aria-label="Favorita · ${t.title}" aria-pressed="${favorite}">${favorite?'★':'☆'}</button></article>`
+ }).filter(Boolean);
+ $('total').textContent=cards.length+' de '+tools.length;
+ $('catalog').innerHTML=cards.join('')||'<p class="empty">'+(current==='Favoritas'&&!favorites.length?'Pulsa ☆ en una tarjeta para guardar tus favoritas en este navegador.':'Sin coincidencias. Prueba otra búsqueda o categoría.')+'</p>';
+}
+function illustrate(i){
+ const [txt,sub,shape]=[
+ ['3°','SENDA','M8 28L182 86H8ZM140 86q0-12 5-12'],
+ ['1 NM','1,852 km','M10 55H185M10 40V70M185 40V70M55 48v14M100 48v14M145 48v14'],
+ ['Q1014','27012KT','M32 65a19 19 0 1 1 1-38A34 34 0 0 1 97 36a20 20 0 1 1 4 38H32M34 83l-5 10M65 83l-5 10M95 83l-5 10'],
+ ['DCT','VUELO LIBRE','M15 88Q77 -15 179 40M10 80v14h14M170 30h14v14'],
+ ['€ / h','COSTE','M20 85h170M36 76V51h20v25M80 76V32h20v44M124 76V17h20v59'],
+ ['NM','ALCANCE','M26 88a68 68 0 1 1 136 0M94 88l41-52M47 64l-12-5M94 34v-9'],
+ ['KT','km/h  ·  mph','M20 33h78M51 53h127l-26-20M178 53l-26 20M14 73h94'],
+ ['0,71 h','42 min 36 s','M100 15a40 40 0 1 1-1 0M100 27v29l23 13'],
+ ['FT/MIN','PERFIL','M20 20V87H184M21 21l160 65M163 68l18 18-21 1'],
+ ['HDG','000° – 359°','M100 15a40 40 0 1 1-1 0M75 80l15-36 35-14-14 35z'],
+ ['KG / L','DENSIDAD','M55 20h70v68H55zM55 39h70M125 49q23-7 23 22a9 9 0 0 0 18 0V36l-11-12'],
+ ['ICAO','DISTANCIA','M16 77Q97 -33 184 77M18 77h164M15 67v20M185 67v20']
+ ][i-6];
+ return `<svg class="graphic" aria-hidden="true" viewBox="0 0 360 110"><path d="${shape}"/><text x="270" y="52">${txt}</text><text x="270" y="77" class="caption">${sub}</text></svg>`
+}
+$('groups').onclick=e=>{if(e.target.dataset.group===undefined)return;current=groups[e.target.dataset.group];catalog();$('groups').querySelector('[aria-pressed=true]').focus({preventScroll:true})};
+$('findTool').oninput=catalog;
+$('catalog').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.open!==undefined){openTool(+b.dataset.open);return}
+ const i=+b.dataset.star;
+ favorites=favorites.includes(i)?favorites.filter(n=>n!==i):[...favorites,i];
+ try{localStorage.setItem('sky-tools',JSON.stringify(favorites))}catch{}
+ catalog();$('catalog').querySelector('[data-star="'+i+'"]')?.focus({preventScroll:true})
+};
+catalog();
 $('close').onclick=()=>$('tool').close();
 function tab(i){
  tabs.forEach((b,j)=>{b.setAttribute('aria-pressed',j===i);$(['calc','learn','practice'][j]).hidden=j!==i})
@@ -78,26 +126,46 @@ function graph(i,v){
  }else return '';
  return '<svg viewBox="0 0 320 112" style="color:#ffcb78" role="img" aria-label="'+(i===5?'Viento respecto al eje de pista':'Perfil ilustrativo sin escala')+'">'+path+'</svg>'
 }
+const sample='METAR LEBL 121250Z 27012G20KT 9999 SCT025 BKN045 18/12 Q1014 NOSIG';
+let previous='';
 function calculate(i){
  try{
- const v=[...$('fields').querySelectorAll('input,select')].map((e,j)=>{
+ const v=i===8?[$('reportText').value]:[...$('fields').querySelectorAll('input,select')].map((e,j)=>{
  if(!e.value.trim()||!e.checkValidity())throw Error('Completa todos los campos.');
  if(e.type!=='text')return e.value;
- const [,d,min,max]=tools[i].fields[j],x=Number(e.value.trim().replace(',','.'));
- if(!Number.isFinite(x)||x<min||x>max)throw Error(tools[i].fields[j][0]+' debe estar entre '+num(min)+' y '+num(max)+'.');
+ const [name,,min,max]=tools[i].fields[j],x=Number(e.value.trim().replace(',','.'));
+ if(!Number.isFinite(x)||x<min||x>max)throw Error(name+' debe estar entre '+num(min,5)+' y '+num(max)+'.');
  return x
  });
- const result=tools[i].calc(v);
- $('results').innerHTML=Object.entries(result).map(([k,x])=>'<div><span>'+k+'</span><output>'+x+'</output></div>').join('')+graph(i,v);
+ const result=tools[i].calc(v,previous);
+ if(i===9)previous=result.Salida+result.Destino;
+ const box=$('results');box.replaceChildren();
+ for(const [key,value] of Object.entries(result)){
+  const cell=document.createElement('div'),label=document.createElement('span'),out=document.createElement('output');
+  label.textContent=key;out.textContent=value;cell.append(label,out);box.append(cell)
+ }
+ box.insertAdjacentHTML('beforeend',graph(i,v));
+ if(i!==8&&i!==9){
  const detail=tools[i].fields.map(([name],j)=>name+' · '+v[j]).concat(Object.entries(result).map(x=>x.join(' · '))).join('\n');
- window.addPilotSave?.($('results'),'calculation',tools[i].title,null,detail);
+ window.addPilotSave?.(box,'calculation',tools[i].title,null,detail);
+ }
  }catch(e){$('results').textContent=e.message}
 }
 function fields(i){
- $('fields').innerHTML=tools[i].fields.map(([name,d])=>'<label>'+name+(Array.isArray(d)?'<select>'+d.map(x=>'<option>'+x+'</option>').join('')+'</select>':'<input required '+(typeof d==='number'?'type="text" inputmode="decimal"':'type="time"')+' value="'+d+'">')+'</label>').join('');
- $('fields').oninput=()=>calculate(i);
- if(i===4)$('fields').querySelector('select').onchange=e=>{
- const input=$('fields').querySelector('input'),value=Number(input.value.replace(',','.'));
+ const f=$('fields');
+ f.oninput=null;
+ if(i===8){
+ f.innerHTML='<label class="wide">Informe METAR de ejemplo · reemplázalo por el tuyo<textarea id="reportText" rows="3" maxlength="700" spellcheck="false">'+sample+'</textarea></label><p class="wide">Lectura parcial de un informe pegado. Sin consulta en vivo. Revisa los grupos sin interpretar.</p>';
+ f.oninput=()=>calculate(i);calculate(i);return
+ }
+ f.innerHTML=tools[i].fields.map(([name,d])=>'<label>'+name+(Array.isArray(d)?'<select>'+d.map(x=>'<option>'+x+'</option>').join('')+'</select>':'<input required '+(typeof d==='number'?'type="text" inputmode="decimal"':'type="time"')+' value="'+d+'">')+'</label>').join('');
+ if(i===9){
+ f.insertAdjacentHTML('beforeend','<button class="btn gold wide" id="randomize">Generar otra ruta</button><p class="wide">Trayecto directo entre aeropuertos del simulador, sin aerovías ni procedimientos.</p>');
+ $('randomize').onclick=()=>calculate(9);
+ }
+ f.oninput=()=>calculate(i);
+ if(i===4)f.querySelector('select').onchange=e=>{
+ const input=f.querySelector('input'),value=Number(input.value.replace(',','.'));
  if(value>0&&value<=2000)input.value=+(value*(e.target.value==='hPa'?pressure:1/pressure)).toFixed(6);
  calculate(i)
  };
@@ -123,4 +191,9 @@ function openTool(i){
  fields(i);practice(i);tab(0);$('tool').showModal();$('tool').scrollTop=0
 }
 
-if(/^#[0-5]$/.test(location.hash))openTool(Number(location.hash.slice(1)));
+const slugs=['tod','ascenso','combustible','duracion','qnh','viento','3-grados','millas','metar','rutas','coste','autonomia','velocidad','horas','perfil','rumbos','unidades','aeropuertos'];
+function fromHash(){
+ const key=location.hash.slice(1),id=/^\d+$/.test(key)?Number(key):slugs.indexOf(key);
+ if(tools[id])openTool(id)
+}
+window.addEventListener('hashchange',fromHash);fromHash();

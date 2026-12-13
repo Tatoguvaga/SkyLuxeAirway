@@ -1,6 +1,6 @@
 # SkyLuxe Airway
 
-Juegos y herramientas para simulación aérea. La portada, MAYDAY, el cuestionario y las seis calculadoras funcionan como invitado. El botón **Guardar en mi perfil** ofrece registro o inicio de sesión sin salir de la actividad. El resultado pendiente se conserva mientras la página siga abierta.
+Juegos y herramientas para simulación aérea. La portada, MAYDAY, el cuestionario y las herramientas de vuelo funcionan como invitado. El botón **Guardar en mi perfil** ofrece registro o inicio de sesión sin salir de la actividad. El resultado pendiente se conserva mientras la página siga abierta.
 
 ## Instalación en Hostinger
 
