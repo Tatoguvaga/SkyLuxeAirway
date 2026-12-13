@@ -18,7 +18,7 @@ dialog{background:#101b2c;color:white;border:1px solid #ffffff30;border-radius:1
 </style><link rel="stylesheet" href="account.css"></head>
 <body id="inicio">
 <header class="wrap"><a class="brand" href="#inicio"><svg viewBox="0 0 64 42"><path d="M1 15h28L61 1 36 23H14zm13 11h20l-7 6H21zm15 9L62 8 38 41z"/></svg><span>SKYLUXE<small style="display:block;font: bold .68rem Arial;letter-spacing:4px;color:#ffca75">AIRWAY</small></span></a>
-<nav id="links"><a href="#inicio">Inicio</a><button data-page="0">Juegos</button><a href="academia.html?v=laminas39">Aprendizaje</a><a href="herramientas.html">Herramientas de vuelo</a><a href="#faq">Preguntas frecuentes</a></nav>
+<nav id="links"><a href="#inicio">Inicio</a><a href="juegos.html">Juegos</a><a href="academia.html?v=laminas39">Aprendizaje</a><a href="herramientas.html">Herramientas de vuelo</a><a href="#faq">Preguntas frecuentes</a></nav>
 <button class="live" data-page="3"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M8 7a7 7 0 000 10M16 7a7 7 0 010 10M5 4a11 11 0 000 16M19 4a11 11 0 010 16"/></svg>Directos</button>
 <button id="toggle" aria-expanded="false" aria-label="Menú"><svg viewBox="0 0 24 24"><path d="M2 5h20M2 12h20M2 19h20"/></svg></button></header>
 <main><section class="hero"><div class="wrap"><div class="tag">JUEGO DESTACADO</div>
@@ -39,7 +39,7 @@ dialog{background:#101b2c;color:white;border:1px solid #ffffff30;border-radius:1
 const $=id=>document.getElementById(id);
 const titles=['Juegos','Aprendizaje','Herramientas de vuelo','Directos'];
 const icons=['M8 6h8c4 0 4 3 6 11 0 3-3 4-5 1l-2-2H9l-2 2c-2 3-5 2-5-1C4 9 4 6 8 6zM6 11h4m-2-2v4m7-2h.1m2-2h.1','M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14','M10 9V4q2-5 4 0v5l8 5v2l-8-2v5l3 2v1l-5-1-5 1v-1l3-2v-5l-8 2v-2z','M8 8a6 6 0 0 0 0 8m8-8a6 6 0 0 1 0 8M5 4a11 11 0 0 0 0 16M19 4a11 11 0 0 1 0 16M10 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0'];
-$('tiles').innerHTML=titles.map((title,i)=>`<button class="tile" data-page="${i}"><img alt="" src="assets/${i}.webp"><span><svg viewBox="0 0 24 24"><path d="${icons[i]}"/></svg><strong>${title}</strong><small>${['Emergencias aéreas','SkyLuxe Academy · Seis niveles','Calculadoras y conversiones','Vuelos con SkyLuxe Airway'][i]}</small></span></button>`).join('');
+$('tiles').innerHTML=titles.map((title,i)=>`<button class="tile" data-page="${i}"><img alt="" src="assets/${i}.webp"><span><svg viewBox="0 0 24 24"><path d="${icons[i]}"/></svg><strong>${title}</strong><small>${['MAYDAY y quiz de cabina','SkyLuxe Academy · Seis niveles','Calculadoras y conversiones','Vuelos con SkyLuxe Airway'][i]}</small></span></button>`).join('');
 const pages=[
 '<h2>MAYDAY 2.0</h2><p>Elige entre seis aeronaves y seis emergencias. Si quieres una sorpresa, deja que el juego escoja el incidente.</p><ol><li>Lee el mensaje del copiloto y revisa los controles de la cabina.</li><li>Arrastra el parabrisas para mirar alrededor. Pulsa el radar para ampliarlo.</li><li>Decide con los botones o las teclas A, B y C. Al terminar, consulta el informe de vuelo.</li></ol><p>Simulación de entretenimiento. No apta para formación de vuelo real.</p><a class="btn gold" href="mayday.html">Iniciar MAYDAY</a>',
 '<h2>¿Sabes leer la cabina?</h2><div id="quiz"></div>',
@@ -48,13 +48,17 @@ null,
 const tests=[['¿Qué significa HDG?',['Altitud','Rumbo','Velocidad'],1,'HDG viene de heading. Es la dirección hacia la que apunta la nariz del avión.'],['¿Cuántos minutos son 0,7 horas?',['42 minutos','7 minutos','70 minutos'],0,'Multiplica las horas por 60. Así, 0,7 × 60 = 42.'],['¿Qué representa un nudo?',['Un pie por minuto','Un kilómetro por hora','Una milla náutica por hora'],2,'Los nudos expresan velocidad. La distancia se puede medir en millas náuticas.'],['¿Qué mide el altímetro?',['La velocidad','La altitud','El rumbo'],1,'El altímetro indica la altitud respecto a una referencia.']];
 function quiz(i=0,score=0){
 let box=$('quiz'),q=tests[i];
-if(!q){box.innerHTML='<h3>Resultado · '+score+' de '+i+'</h3><button class="btn gold" onclick="quiz()">Repetir</button>';addPilotSave(box,'quiz','Lectura de cabina',Math.round(100*score/i),score+' aciertos de '+i);return}
+if(!q){box.innerHTML='<h3>Resultado · '+score+' de '+i+'</h3><button class="btn gold" onclick="quiz()">Repetir</button>';window.addPilotSave?.(box,'quiz','Lectura de cabina',Math.round(100*score/i),score+' aciertos de '+i);return}
 box.innerHTML='<p>Pregunta '+(i+1)+' de '+tests.length+'</p><h3>'+q[0]+'</h3>'+q[1].map(a=>'<button class="btn">'+a+'</button>').join('')+'<div id="answer" aria-live="polite"></div>';
 box.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>{box.querySelectorAll('button').forEach(x=>x.disabled=true);let ok=j===q[2];$('answer').innerHTML='<p>'+(ok?'¡Correcto! ':'Respuesta correcta · '+q[1][q[2]]+'. ')+q[3]+'</p><button class="btn gold">'+(i===3?'Ver resultado':'Siguiente pregunta')+'</button>';$('answer').querySelector('button').onclick=()=>quiz(i+1,score+Number(ok))})
 }
-document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{let i=+b.dataset.page;if(i===1&&location.hash!=='#quiz'){location.href='academia.html?v=laminas39';return}if(i===2){location.href='herramientas.html';return}$('label').textContent=titles[i].toUpperCase();$('content').innerHTML=pages[i];if(i===1)quiz();$('modal').showModal();$('modal').scrollTop=0});
+document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{let i=+b.dataset.page;if(i===0&&b.classList.contains('tile')){location.href='juegos.html';return}if(i===1&&location.hash!=='#quiz'){location.href='academia.html?v=laminas39';return}if(i===2){location.href='herramientas.html';return}$('label').textContent=titles[i].toUpperCase();$('content').innerHTML=pages[i];if(i===1)quiz();$('modal').showModal();$('modal').scrollTop=0});
 $('close').onclick=()=>$('modal').close();
 $('modal').onclick=e=>{if(e.target===$('modal')){let r=$('modal').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('modal').close()}};
-const deepLink={'#juegos':0,'#quiz':1,'#aprendizaje':1,'#directos':3}[location.hash];
+if(location.hash==='#juegos')location.replace('juegos.html');
+if(location.hash==='#quiz'&&new URLSearchParams(location.search).has('juegos')){
+ $('modal').addEventListener('close',()=>location.replace('juegos.html'),{once:true});
+}
+const deepLink={'#como-jugar':0,'#quiz':1,'#aprendizaje':1,'#directos':3}[location.hash];
 if(deepLink!==undefined){document.querySelector('[data-page="'+deepLink+'"]').click();history.replaceState(null,'',location.pathname)}
-</script><script src="account.js?v=pages1"></script></body></html>
+</script><script src="account.js?v=games1"></script></body></html>

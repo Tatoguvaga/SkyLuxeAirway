@@ -90,7 +90,7 @@ function calculate(i){
  const result=tools[i].calc(v);
  $('results').innerHTML=Object.entries(result).map(([k,x])=>'<div><span>'+k+'</span><output>'+x+'</output></div>').join('')+graph(i,v);
  const detail=tools[i].fields.map(([name],j)=>name+' · '+v[j]).concat(Object.entries(result).map(x=>x.join(' · '))).join('\n');
- addPilotSave($('results'),'calculation',tools[i].title,null,detail);
+ window.addPilotSave?.($('results'),'calculation',tools[i].title,null,detail);
  }catch(e){$('results').textContent=e.message}
 }
 function fields(i){
@@ -113,7 +113,7 @@ function practice(i){
  const ok=Math.abs(Number(v)-a)<.00001;
  score[1]++;if(ok)score[0]++;show();input.disabled=true;e.target.querySelector('button').remove();
  $('feedback').innerHTML='<b>'+(ok?'¡Correcto!':'La respuesta es '+num(a)+'.')+'</b> '+why+'<br><button class="btn" onclick="practice('+i+')">Otro ejercicio</button>';
- addPilotSave($('feedback'),'practice','Práctica · '+tools[i].title,ok?100:0,q+' · Respuesta correcta: '+a);
+ window.addPilotSave?.($('feedback'),'practice','Práctica · '+tools[i].title,ok?100:0,q+' · Respuesta correcta: '+a);
  }
 }
 function openTool(i){

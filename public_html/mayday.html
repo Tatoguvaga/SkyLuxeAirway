@@ -96,7 +96,7 @@ body.play{overflow:hidden;padding:0;max-width:none}body.play>header,body.play fo
 <button type="button" class="primary" id="stayVertical">Jugar en vertical</button>
 <button type="button" onclick="$('rotateTip').close()">Cancelar</button>
 </dialog>
-<main id="menu"><a href="index.html" style="display:inline-block;color:#e8bc73;margin-bottom:12px">Volver a SkyLuxe Airway</a>
+<main id="menu"><a href="index.html" style="display:inline-block;color:#e8bc73;margin-bottom:12px">Volver a SkyLuxe Airway</a> · <a href="juegos.html" style="color:#e8bc73">Ver juegos</a>
 <article class="hero"><small class="gold">SKYLUXE AIRWAY / CENTRO DE SIMULACIÓN</small><h1>MAY<em>DAY</em></h1><h2>Tu vuelo. Tus decisiones.</h2><p>Comandante Gustavo, la seguridad de tus pasajeros está en tus manos. Interpreta los instrumentos, escucha a tu tripulación y toma decisiones bajo presión.</p><b class="green">● SISTEMAS DISPONIBLES</b>　<small>VERSIÓN 2.0 · CABINA 3D</small></article>
 <h3>01 · Selecciona tu aeronave</h3><div class="grid" id="planes"></div>
 <h3>02 · Configura la misión</h3>
@@ -295,7 +295,7 @@ function finish(ok){
  try{localStorage.setItem('mayday_sla_v1',JSON.stringify(book))}catch{}
  logbook();show('report');beep(ok?850:160,.6);
  $('report').innerHTML=`<small class="gold">SKYLUXE AIRWAY · INFORME DE INCIDENTE</small><h2>${ok?'✈ Aterrizaje completado':'Misión no superada'}</h2><p>${s.p[0]} · ${events[s.e][0]}</p><h1 class="gold">${score}<small> / 100</small></h1><p>${ok?'Las '+s.p[1]+' personas a bordo han llegado a tierra. Destino '+s.airports[s.target][1]+'.':'La simulación ha terminado sin una llegada segura.'}</p><section>Autonomía restante · ${Math.max(0,s.fuel).toFixed(1)} min<br>Controles consultados · ${s.used.size}/6<br>Experiencia obtenida · +${score} XP</section><h3>Investigación del incidente</h3>${s.notes.map(a=>`<p><b class="gold">${a[1]?'−'+a[1]:'✓'}</b> ${a[0]}</p>`).join('')}<div class="row"><button class="primary" onclick="start()">Nueva misión</button><button onclick="show('menu')">Volver al hangar</button></div>`;
- addPilotSave($('report'),'mayday','MAYDAY · '+s.p[0],score,events[s.e][0]+' · '+(ok?'Aterrizaje completado':'Misión no superada')+' · '+s.used.size+'/6 controles');
+ window.addPilotSave?.($('report'),'mayday','MAYDAY · '+s.p[0],score,events[s.e][0]+' · '+(ok?'Aterrizaje completado':'Misión no superada')+' · '+s.used.size+'/6 controles');
 }
 document.addEventListener('keydown',e=>{if(!s?.active||s.paused||e.repeat)return;let i='abc'.indexOf(e.key.toLowerCase());if(i>=0)$('options').children[i]?.click()});
 // Coordenadas de cámara: eje Z positivo hacia delante. La cara del panel está en Z=1.
