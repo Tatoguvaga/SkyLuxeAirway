@@ -40,7 +40,7 @@ for(const legacy of ['',load('flight.js')]){
  assert.equal(cards.catalog.innerHTML.match(/data-open=/g).length,18);
 }
 const elements={};
-const doc={querySelectorAll:()=>[],getElementById:id=>elements[id]??={value:'',add(o){this.value ||= o.value}}};
+const doc={querySelectorAll:()=>[],getElementById:id=>elements[id]??={value:'',replaceChildren(...opts){this.opts=opts}}};
 const dispatchTest=load('dispatch.js').replace('let second=false,index=0;',`
 for(const a of names)for(const b of names){
  if(a===b)continue;
@@ -62,3 +62,17 @@ elements.arr.value=elements.dep.value;
 elements.arr.onchange();
 assert(elements.plan.textContent.includes('distinto'));
 console.log('OK: 2450 airport pairs, aircraft, swap and invalid destination');
+elements.depCountry.value='Colombia';
+elements.depCountry.onchange();
+elements.depCity.value='Medellín';
+elements.depCity.onchange();
+assert.equal(elements.dep.opts.length,2);
+elements.dep.value=elements.dep.opts[1].value;
+elements.swap.onclick();
+assert.equal(elements.arrCountry.value,'Colombia');
+assert.equal(elements.arrCity.value,'Medellín');
+assert(elements.arr.value.startsWith('SKRG'));
+console.log(elements.airCount.textContent,elements.depCountry.opts.length,'países');
+elements.airSearch.value='da 62';
+elements.airSearch.oninput();
+assert.equal(elements.plane.value,'Diamond DA62');

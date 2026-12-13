@@ -3,7 +3,7 @@
 *{box-sizing:border-box}html{scroll-behavior:smooth;color-scheme:dark;scroll-padding-top:20px}body{margin:0;background:#080e18;color:#f6f7fb;font:1rem/1.5 Arial,sans-serif}a,button{color:inherit;text-decoration:none;cursor:pointer;font:inherit}button{border:none;background:none;padding:0}button:hover,a:hover{color:#ffcb78}svg{width:22px;height:22px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 .wrap{width:min(88%,1390px);margin:auto}header,.row,nav,.brand,.actions,.btn,.tag{display:flex;align-items:center}
 header{height:78px;justify-content:space-between;gap:15px}.brand{font-size:1.48rem;font-weight:900;letter-spacing:2px;font-style:italic}.brand svg{width:50px;height:40px;margin-right:8px;fill:#f4bd63;stroke:none}
-nav{gap:clamp(16px,2.4vw,48px);font-size:.96rem;color:#c7cfda}nav a,nav button{padding:26px 0}nav a[href="herramientas.html?v=20"]{color:#ffcb78;box-shadow:inset 0 -2px #ffc365}
+nav{gap:clamp(16px,2.4vw,48px);font-size:.96rem;color:#c7cfda}nav a,nav button{padding:26px 0}nav a[href="herramientas.html?v=21"]{color:#ffcb78;box-shadow:inset 0 -2px #ffc365}
 .live{border:1px solid #394251;border-radius:30px;padding:8px 17px;font-size:.94rem}.live svg{color:#ff786d;margin-right:6px}#toggle{display:none}
 .hero{background:linear-gradient(0deg,#080e18,transparent 24%),linear-gradient(90deg,#060e1bf5 0%,#09101cbf 25%,#09101c15 57%,transparent),url(assets/sky.webp) center 30%/cover;height:clamp(470px,38vw,685px);display:flex;align-items:center}
 .tag{color:#ffcd7a;font-size:.81rem;letter-spacing:2px;font-weight:bold;gap:10px}.tag:before{content:'';background:#ffbf59;width:32px;height:2px}
@@ -18,7 +18,7 @@ dialog{background:#101b2c;color:white;border:1px solid #ffffff30;border-radius:1
 </style><link rel="stylesheet" href="tools.css?v=19"><link rel="stylesheet" href="account.css"></head>
 <body id="inicio">
 <header class="wrap"><a class="brand" href="index.html#inicio"><svg viewBox="0 0 64 42"><path d="M1 15h28L61 1 36 23H14zm13 11h20l-7 6H21zm15 9L62 8 38 41z"/></svg><span>SKYLUXE<small style="display:block;font: bold .68rem Arial;letter-spacing:4px;color:#ffca75">AIRWAY</small></span></a>
-<nav id="links"><a href="index.html#inicio">Inicio</a><a href="juegos.html">Juegos</a><a href="academia.html">Aprendizaje</a><a href="herramientas.html?v=20">Herramientas de vuelo</a><a href="index.html#faq">Preguntas frecuentes</a></nav>
+<nav id="links"><a href="index.html#inicio">Inicio</a><a href="juegos.html">Juegos</a><a href="academia.html">Aprendizaje</a><a href="herramientas.html?v=21">Herramientas de vuelo</a><a href="index.html#faq">Preguntas frecuentes</a></nav>
 <a class="live" href="index.html#directos"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M8 7a7 7 0 000 10M16 7a7 7 0 010 10M5 4a11 11 0 000 16M19 4a11 11 0 010 16"/></svg>Directos</a>
 <button id="toggle" aria-expanded="false" aria-label="Menú"><svg viewBox="0 0 24 24"><path d="M2 5h20M2 12h20M2 19h20"/></svg></button></header>
 <main>
@@ -39,6 +39,11 @@ dialog{background:#101b2c;color:white;border:1px solid #ffffff30;border-radius:1
 #desk button{padding:12px;border:1px solid #45617c;background:#0b1c2f;border-radius:9px;text-align:left}
 #desk button[aria-pressed=true]{border-color:#ffcb78;background:#302b24;color:#ffda99}
 #desk button:hover{border-color:white}
+#desk .dfields{align-items:center}
+#desk fieldset{margin:0;min-width:0;padding:14px;border:1px solid #405974;border-radius:12px;display:grid;gap:12px;align-self:stretch}
+#desk legend{font-weight:bold;padding:0 6px}
+#desk select:disabled{opacity:1;color:#c4d6eb}
+#desk input{font-size:1rem}
 #deck{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;margin-top:18px}
 #chart{background-color:#071320;background-image:linear-gradient(#19304788 1px,transparent 1px),linear-gradient(90deg,#19304788 1px,transparent 1px);background-size:32px 32px;border-radius:12px;display:grid;align-content:center}
 #chart svg{width:100%;height:auto}
@@ -51,11 +56,11 @@ dialog{background:#101b2c;color:white;border:1px solid #ffffff30;border-radius:1
 @media(max-width:900px){#deck,.dfields{grid-template-columns:1fr}#dispatch summary svg{display:none}#desk #swap{justify-self:center;padding:4px 20px}#desk{padding:0 12px 14px}#desk button{padding:8px;font-size:.94rem}#dispatch summary{padding:14px;gap:6px}#dispatch summary b{font-size:1.1rem}#dispatch summary span{font-size:.88rem}.dalt{gap:5px;grid-template-columns:repeat(3,minmax(0,1fr));overflow-wrap:anywhere}}
 </style>
 <details class="wrap" id="dispatch"><summary><svg viewBox="0 0 70 50" fill="none" stroke="#ffcb78" stroke-width="2"><circle cx="8" cy="40" r="5"/><path d="M13 40Q52 42 29 24T50 9" stroke-dasharray="4 3"/><path fill="#ffcb78" d="M50 10L67 3 57 20 56 12Z"/></svg><div><b>Despacha tu vuelo</b><span>Compara rutas, elige un alterno y estima tu crucero.</span></div></summary>
-<div id="desk"><div class="dfields"><label>Origen<select id="dep"></select></label><button id="swap" aria-label="Intercambiar origen y destino">⇄</button><label>Destino<select id="arr"></select></label><label>Avión<select id="plane"></select></label></div>
+<div id="desk"><div class="dfields"><fieldset><legend>Origen</legend><label>País<select aria-label="País de origen" id="depCountry"></select></label><label>Ciudad<select aria-label="Ciudad de origen" id="depCity"></select></label><label>Aeropuerto<select aria-label="Aeropuerto de origen" id="dep"></select></label></fieldset><button id="swap" aria-label="Intercambiar origen y destino">⇄</button><fieldset><legend>Destino</legend><label>País<select aria-label="País de destino" id="arrCountry"></select></label><label>Ciudad<select aria-label="Ciudad de destino" id="arrCity"></select></label><label>Aeropuerto<select aria-label="Aeropuerto de destino" id="arr"></select></label></fieldset><fieldset><legend>Aeronave</legend><label>Buscar modelo<input type="search" placeholder="A320, DA62, H125…" id="airSearch"></label><label>Modelo<select id="plane"></select></label><small id="airCount" aria-live="polite"></small></fieldset></div>
 <div id="plan">Cargando el despacho…</div>
-<p>Solo para simulación. Catálogo de 50 aeropuertos. Los alternos se ordenan por distancia desde el destino. Las rutas son geométricas y el crucero es orientativo. No se verifican terreno, mínimos, aerovías, pistas, combustible ni meteorología.</p></div></details>
+<p>Solo para simulación. Catálogo de 50 aeropuertos. Los alternos se ordenan por distancia desde el destino. Las rutas son geométricas y los perfiles de vuelo son estimaciones de juego por familia de aeronaves. No se verifican terreno, mínimos, aerovías, pistas, combustible ni meteorología.</p></div></details>
 <section class="wrap browse" aria-label="Buscar herramientas"><div class="searchbar"><input id="findTool" type="search" aria-label="Buscar herramienta" placeholder="Buscar por nombre, unidad o sigla…"><span id="total" aria-live="polite"></span></div><div id="groups"></div></section>
-<div class="wrap" id="catalog"><p class="empty">Cargando herramientas… Si tarda demasiado, <a href="herramientas.html?v=20-retry" onclick="this.href='herramientas.html?v=20-retry-'+Date.now()">volver a cargar</a>.</p><noscript>Activa JavaScript para usar las calculadoras.</noscript></div>
+<div class="wrap" id="catalog"><p class="empty">Cargando herramientas… Si tarda demasiado, <a href="herramientas.html?v=21-retry" onclick="this.href='herramientas.html?v=21-retry-'+Date.now()">volver a cargar</a>.</p><noscript>Activa JavaScript para usar las calculadoras.</noscript></div>
 </main>
 <footer class="wrap row"><span>ⓘ Uso exclusivo para simulación aérea</span><a href="index.html">Volver al inicio</a></footer>
 <dialog id="tool" aria-labelledby="name">
@@ -64,4 +69,4 @@ dialog{background:#101b2c;color:white;border:1px solid #ffffff30;border-radius:1
 <div id="calc"><div id="fields"></div><div id="results" aria-live="polite"></div><button id="reset">Restablecer valores</button></div>
 <div id="learn" hidden></div><div id="practice" hidden></div>
 <small>Solo para simulación. No utilizar en vuelos reales.</small>
-</dialog><script src="tools.js?v=20"></script><script src="dispatch.js?v=20"></script><script src="account.js?v=games1"></script></body></html>
+</dialog><script src="tools.js?v=20"></script><script src="dispatch.js?v=21"></script><script src="account.js?v=games1"></script></body></html>

@@ -6,20 +6,69 @@ if(typeof flightModule==='undefined'||!flightModule.airports){
  return;
 }
 const {airports,airportNames:names,distance}=flightModule;
-// Perfiles de juego editables: velocidad media, techo del escenario, NM por 1000 ft para subir y bajar, alcance orientativo.
-const fleet={
- 'Airbus A320neo':[420,35000,6,3300],
- 'Diamond DA62':[160,14000,7,1000],
- 'Baron G58':[175,14000,7,900],
- 'Cessna 172':[110,9000,8,500],
- 'Pilatus PC-12':[255,27000,6,1500],
- 'ATR 72-600':[255,23000,6,750],
- 'Airbus A330-200':[465,37000,7,6800]
-};
-const dep=el('dep'),arr=el('arr'),plane=el('plane'),plan=el('plan');
-for(const select of [dep,arr])for(const name of [...names].sort())select.add(new Option(name,name));
-for(const name of Object.keys(fleet))plane.add(new Option(name,name));
-dep.value=names[0];arr.value=names[1];
+// Valores de juego por familia. No son prestaciones certificadas.
+const fleet={};
+function family(speed,cap,gradient,range,models){
+ for(const model of models.split('|'))fleet[model]=[speed,cap,gradient,range];
+}
+family(420,35000,6,3300,'Airbus A320neo|Airbus A320-200|Airbus A319|Airbus A318|Airbus A321-200|Boeing 737-700|Boeing 737-800|Boeing 737-900ER');
+family(430,37000,6,3600,'Airbus A220-100|Airbus A220-300|Airbus A319neo|Airbus A321neo|Boeing 737 MAX 8|Boeing 737 MAX 9');
+family(435,37000,6,4500,'Airbus A321LR|Airbus A321XLR|Boeing 757-200|Boeing 757-300');
+family(465,37000,7,6800,'Airbus A330-200|Airbus A330-300|Airbus A340-300|Airbus A340-600|Boeing 777-200ER|Boeing 747-400|Boeing 787-10');
+family(480,39000,7,7800,'Airbus A350-900|Airbus A350-1000|Airbus A380-800|Boeing 747-8|Boeing 777-300ER|Boeing 777-200LR|Boeing 787-8|Boeing 787-9|Airbus A330-900neo|Airbus A330-800neo');
+family(440,35000,7,4700,'Airbus A310-304|Airbus A300-600|Boeing 767-300ER|Boeing 767-400ER|McDonnell Douglas MD-11');
+family(400,33000,6,2100,'Boeing 727-200|Boeing 737-200|Boeing 737-300|Boeing 737-400|Boeing 737-500|McDonnell Douglas MD-80|Boeing 717|Fokker 100|BAe 146-300');
+family(395,33000,6,1800,'Embraer ERJ 145|Embraer E170|Embraer E175|Embraer E190|Embraer E195|Embraer E190-E2|Embraer E195-E2|Bombardier CRJ200|Bombardier CRJ700|Bombardier CRJ900|Bombardier CRJ1000');
+family(255,23000,6,750,'ATR 72-600|ATR 42-600|ATR 72-500|ATR 42-500|Saab 340|Fokker 50|De Havilland Dash 8-300');
+family(315,25000,6,1100,'De Havilland Dash 8 Q400|Saab 2000|Dornier 328|Embraer EMB 120');
+family(255,27000,6,1500,'Pilatus PC-12|Pilatus PC-12 NGX|Beechcraft King Air 350i|Beechcraft King Air 200|Beechcraft King Air C90|Piper M500|Piper M600');
+family(300,29000,6,1500,'Daher TBM 850|Daher TBM 930|Daher TBM 960|Epic E1000');
+family(155,12000,7,700,'Cessna 208 Caravan|Cessna 208B Grand Caravan EX|DHC-6 Twin Otter|Daher Kodiak 100|Pilatus PC-6|Britten-Norman Islander');
+family(160,14000,7,1000,'Diamond DA62|Diamond DA42|Cirrus SR22|Beechcraft Bonanza G36|Piper PA-34 Seneca|Cessna 310R');
+family(175,14000,7,900,'Baron G58|Beechcraft Baron 58|Piper PA-44 Seminole|Cessna 210|Piper PA-28 Arrow');
+family(110,9000,8,500,'Cessna 172|Cessna 172 G1000|Cessna 152|Cessna 150|Diamond DA20|Piper PA-28 Warrior|Piper PA-28 Archer|Tecnam P92|Robin DR400|Van’s RV-12');
+family(135,12000,8,750,'Diamond DA40|Diamond DA40 NG|Cessna 182|Cessna 206|Cirrus SR20|Tecnam P2006T|Mooney M20|Van’s RV-7');
+family(90,7000,8,350,'Piper J-3 Cub|Piper Super Cub|CubCrafters XCub|Zlin Savage Cub|DHC-2 Beaver|Aviat Husky');
+family(290,28000,6,1100,'Cirrus Vision Jet G2|Cessna Citation Mustang|Eclipse 500|Embraer Phenom 100');
+family(385,37000,6,1800,'HondaJet HA-420|Pilatus PC-24|Cessna Citation CJ4|Embraer Phenom 300|Cessna Citation CJ3|Learjet 45');
+family(430,39000,7,3200,'Cessna Citation Longitude|Cessna Citation Latitude|Cessna Citation X|Bombardier Challenger 350|Bombardier Challenger 650|Embraer Praetor 600');
+family(465,41000,7,6500,'Gulfstream G650|Gulfstream G700|Bombardier Global 7500|Dassault Falcon 8X|Dassault Falcon 7X');
+family(105,6000,9,260,'Airbus H125|Airbus H135|Airbus H145|Bell 206|Bell 407|Robinson R44|Robinson R66|Guimbal Cabri G2');
+family(135,8000,9,400,'Airbus H160|Leonardo AW109|Leonardo AW139|Sikorsky S-76|Bell 429');
+const plan=el('plan'),dep=el('dep'),arr=el('arr'),plane=el('plane');
+const countries={LE:'España',GC:'España',LP:'Portugal',LF:'Francia',LI:'Italia',EG:'Reino Unido',EH:'Países Bajos',ED:'Alemania',LS:'Suiza',SK:'Colombia',MP:'Panamá',SE:'Ecuador',SP:'Perú',KM:'Estados Unidos',KJ:'Estados Unidos',MM:'México',SC:'Chile',SA:'Argentina'};
+const country=n=>countries[n.slice(0,2)];
+const city=n=>({'LEAS':'Castrillón','GCLP':'Telde','GCTS':'Granadilla de Abona','GCRR':'San Bartolomé','LEMH':'Mahón','LFPO':'París','LEST':'Santiago de Compostela'}[n.slice(0,4)]||n.split(' · ')[1]);
+const sorted=list=>[...new Set(list)].sort((a,b)=>a.localeCompare(b,'es',{numeric:true}));
+function fill(node,items,value){
+ node.replaceChildren(...items.map(n=>new Option(n,n)));
+ node.value=items.includes(value)?value:items[0];
+}
+function locationPicker(field,id,initial){
+ const region=el(id+'Country'),town=el(id+'City');
+ function update(name){
+  fill(region,sorted(names.map(country)),name?country(name):region.value);
+  const local=names.filter(n=>country(n)===region.value);
+  fill(town,sorted(local.map(city)),name?city(name):town.value);
+  const matches=sorted(local.filter(n=>city(n)===town.value));
+  fill(field,matches,name||field.value);
+  field.disabled=matches.length===1;
+ }
+ region.onchange=town.onchange=()=>{update();reset()};
+ update(initial);
+ return update;
+}
+const setDep=locationPicker(dep,'dep',names[0]),setArr=locationPicker(arr,'arr',names[1]);
+const search=el('airSearch'),models=sorted(Object.keys(fleet));
+const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
+function filterPlanes(){
+ const query=norm(search.value);
+ const found=models.filter(n=>norm(n).includes(query));
+ el('airCount').textContent=found.length?found.length+' modelos':'Sin coincidencias. Se mantiene la selección.';
+ fill(plane,found.length?found:models,plane.value||'Airbus A320neo');
+}
+filterPlanes();
+search.oninput=()=>{filterPlanes();render()};
 const point=n=>airports[names.indexOf(n)],code=n=>n.slice(0,4);
 const nm=d=>d.toFixed(1).replace('.',',')+' NM';
 function create(a,b){
@@ -77,7 +126,7 @@ plan.onclick=e=>{
 };
 function reset(){index=0;second=false;render()}
 dep.onchange=arr.onchange=reset;plane.onchange=render;
-el('swap').onclick=()=>{[dep.value,arr.value]=[arr.value,dep.value];reset()};
+el('swap').onclick=()=>{const old=dep.value;setDep(arr.value);setArr(old);reset()};
 if(location.hash==='#dispatch')el('dispatch').open=true;
 render();
 })();
