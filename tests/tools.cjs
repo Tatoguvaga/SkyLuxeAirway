@@ -42,6 +42,17 @@ for(const legacy of ['',load('flight.js')]){
 const elements={};
 const doc={querySelectorAll:()=>[],getElementById:id=>elements[id]??={value:'',replaceChildren(...opts){this.opts=opts}}};
 const dispatchTest=load('dispatch.js').replace('let second=false,index=0;',`
+for(const [track,std,es] of [[0,true,false],[89.99,true,false],[90,true,true],[179.99,true,true],[180,false,true],[269.99,false,true],[270,false,false],[359.99,false,false]]){
+ for(const spanish of [false,true]){
+  const odd=spanish?es:std;
+  assert.equal(level(track,spanish,false,8500).ft,odd?7000:8000);
+  assert.equal(level(track,spanish,true,8500).ft,odd?7500:8500);
+  assert.equal(level(track,spanish,true,8000).ft,odd?7500:6500);
+  assert.equal(level(track,spanish,true,3000).ft,0);
+ }
+}
+assert.equal(bearing([0,0,0,0],[0,0,0,1]),90);
+assert.equal(bearing([0,0,0,0],[0,0,0,-1]),270);
 for(const a of names)for(const b of names){
  if(a===b)continue;
  const data=create(a,b);
