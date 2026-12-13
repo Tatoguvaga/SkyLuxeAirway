@@ -2,7 +2,8 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const load=f=>fs.readFileSync(__dirname+'/../public_html/'+f,'utf8');
 const nodes={};
 const mock={document:{querySelectorAll:()=>[],getElementById:id=>nodes[id]??={value:''}},location:{hash:''},window:{addEventListener(){}},assert,console};
-vm.runInNewContext(load('flight.js')+'\n'+load('tools.js')+`
+vm.runInNewContext(load('tools.js')+`
+const {metar,routes,distance,airportNames}=flightModule;
 assert.equal(tools.length,18);
 assert.equal(airportNames.length,50);
 assert.equal(($('catalog').innerHTML.match(/data-open=/g)||[]).length,18);
@@ -31,3 +32,10 @@ for(let i=0;i<50;i++){
 }
 console.log('OK: 18 tools, 50 airports, METAR and unit checks')
 `,mock)
+
+// A previous page can still include flight.js or lack the search toolbar.
+for(const legacy of ['',load('flight.js')]){
+ const cards={};
+ vm.runInNewContext(legacy+'\n'+load('tools.js'),{...mock,document:{...mock.document,getElementById:id=>['groups','findTool','total'].includes(id)?null:(cards[id]??={})}});
+ assert.equal(cards.catalog.innerHTML.match(/data-open=/g).length,18);
+}

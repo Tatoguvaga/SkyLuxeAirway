@@ -18,7 +18,7 @@ dialog{background:#101b2c;color:white;border:1px solid #ffffff30;border-radius:1
 </style><link rel="stylesheet" href="account.css"></head>
 <body id="inicio">
 <header class="wrap"><a class="brand" href="#inicio"><svg viewBox="0 0 64 42"><path d="M1 15h28L61 1 36 23H14zm13 11h20l-7 6H21zm15 9L62 8 38 41z"/></svg><span>SKYLUXE<small style="display:block;font: bold .68rem Arial;letter-spacing:4px;color:#ffca75">AIRWAY</small></span></a>
-<nav id="links"><a href="#inicio">Inicio</a><a href="juegos.html">Juegos</a><a href="academia.html?v=laminas39">Aprendizaje</a><a href="herramientas.html">Herramientas de vuelo</a><a href="#faq">Preguntas frecuentes</a></nav>
+<nav id="links"><a href="#inicio">Inicio</a><a href="juegos.html">Juegos</a><a href="academia.html?v=laminas39">Aprendizaje</a><a href="herramientas.html?v=19">Herramientas de vuelo</a><a href="#faq">Preguntas frecuentes</a></nav>
 <button class="live" data-page="3"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M8 7a7 7 0 000 10M16 7a7 7 0 010 10M5 4a11 11 0 000 16M19 4a11 11 0 010 16"/></svg>Directos</button>
 <button id="toggle" aria-expanded="false" aria-label="Menú"><svg viewBox="0 0 24 24"><path d="M2 5h20M2 12h20M2 19h20"/></svg></button></header>
 <main><section class="hero"><div class="wrap"><div class="tag">JUEGO DESTACADO</div>
@@ -45,7 +45,7 @@ const pages=[
 '',
 null,
 '<h2>Vuelos en directo</h2><p>Ahora mismo no hay ninguna emisión programada.</p><h3>Microsoft Flight Simulator</h3><p>Este será el espacio para seguir los vuelos de SkyLuxe Airway desde la cabina. Mientras tanto, puedes practicar con una misión de MAYDAY.</p><a class="btn gold" href="mayday.html">Jugar a MAYDAY</a>'];
-document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{let i=+b.dataset.page;if(i===0&&b.classList.contains('tile')){location.href='juegos.html';return}if(i===1){location.href='academia.html?v=laminas39';return}if(i===2){location.href='herramientas.html';return}$('label').textContent=titles[i].toUpperCase();$('content').innerHTML=pages[i];$('modal').showModal();$('modal').scrollTop=0});
+document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{let i=+b.dataset.page;if(i===0&&b.classList.contains('tile')){location.href='juegos.html';return}if(i===1){location.href='academia.html?v=laminas39';return}if(i===2){location.href='herramientas.html?v=19';return}$('label').textContent=titles[i].toUpperCase();$('content').innerHTML=pages[i];$('modal').showModal();$('modal').scrollTop=0});
 $('close').onclick=()=>$('modal').close();
 $('modal').onclick=e=>{if(e.target===$('modal')){let r=$('modal').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('modal').close()}};
 if(location.hash==='#juegos')location.replace('juegos.html');
