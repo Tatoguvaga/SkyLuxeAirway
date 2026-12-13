@@ -1,20 +1,38 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const course=require('../public_html/academy.json');
 const nodes={};
-const element=id=>nodes[id]??={value:'',focus(){},scrollIntoView(){},querySelectorAll(){return []}};
-const sandbox={document:{getElementById:element},window:{pilotAPI:{user:()=>null},addEventListener(){},scrollTo(){}},location:{hash:''},localStorage:{setItem(){}},assert,course,console};
+const element=id=>nodes[id]??={querySelector(q){return q==='.lab'?element('lab'):null},value:'',focus(){},scrollIntoView(){},querySelectorAll(){return []}};
+const sandbox={URL,document:{getElementById:element},window:{pilotAPI:{user:()=>null},addEventListener(){},scrollTo(){}},location:{hash:''},localStorage:{setItem(){}},assert,course,console};
 const source=fs.readFileSync(__dirname+'/../public_html/academy.js','utf8');
-vm.runInNewContext(source.slice(0,source.lastIndexOf('run(load)'))+`
+const labSource=fs.readFileSync(__dirname+'/../public_html/lab.js','utf8');
+vm.runInNewContext(labSource+'\n'+source.slice(0,source.lastIndexOf('run(load)'))+`
 levels=course.levels;lessons=course.lessons;ids=Object.keys(lessons);local=data={done:[],passed:[],attempts:[]};
 assert.equal(ids.length,39);
 assert.equal(levels.length,6);
 intro();topicPage();
 for(const id of ids){
  const item=lessons[id];lesson(id);
+ assert(labs.interactive[id]||labs.targets[id],id);
+ assert(!root.innerHTML.includes('Pruébalo en el simulador'));
+ assert(root.innerHTML.indexOf('Practica</h2>')<root.innerHTML.indexOf('Evalúate</h2>'));
  assert(item.refs.length&&item.refs.every(r=>r[1].startsWith('https://')));
  assert.equal(new Set(item.terms.map(t=>t[0])).size,5);
  assert.equal(questions('lesson:'+id).length,5);
 }
+for(const [id,lab] of Object.entries(labs.interactive)){
+ let reachable=false;
+ const check=(v=[])=>{
+ if(v.length===lab.controls.length){if(lab.ok(...v))reachable=true;return}
+ const [,low,high,step]=lab.controls[v.length];
+ for(let n=low;n<=high&&!reachable;n+=step)check([...v,n]);
+ };
+ check();assert(reachable,id);
+ for(const index of [1,2,4])assert(!/NaN|undefined|Infinity/.test(lab.draw(...lab.controls.map(c=>c[index]))),id)
+}
+assert(labs.section('l1_3',lessons.l1_3).includes('fuerzas.mp4'));
+assert(labs.section('l1_2',lessons.l1_2).includes('data-zone'));
+assert(!labs.section('l1_2',lessons.l1_2).includes('herramientas.html'));
+assert(labs.section('l4_4',{...lessons.l4_4,video:'https://youtu.be/ABCDEFGHIJK'}).includes('data-film'));
 for(let n=1;n<=6;n++){
  level(n);assert.equal(groups(n).length,2);
  for(const g of groups(n)){

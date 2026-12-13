@@ -66,18 +66,16 @@ function lesson(k){
  const l=lessons[k],next=ids[ids.indexOf(k)+1];
  page(href('nivel/'+l.level,'Nivel '+l.level+' · '+l.group,'eyebrow')+'<h1>'+esc(l.title)+'</h1><p>Objetivo · Reconocer y explicar '+esc(l.terms.slice(0,3).map(t=>t[0]).join(', '))+'.</p>'+
  (resource(l.image)?'<img alt="'+esc(l.title)+'" referrerpolicy="no-referrer" src="'+esc(l.image)+'">':'')+
- '<h2>La idea clave</h2><p>'+esc(l.body)+'</p><div class="panel"><span class="eyebrow">Pruébalo en el simulador</span><p>'+esc(l.example)+'</p>'+
- (k==='l2_3'?'<label>Ajuste de presión · <b id="qnh">1013</b> hPa<input type="range" min="980" max="1040" value="1013" id="baro"></label><div id="dial">3000 ft</div><small>Ejemplo lineal a presión exterior fija. Aproximadamente 27 ft por hPa cerca del nivel del mar.</small>':'')+
- '<a class="textlink" href="herramientas.html" target="_blank" rel="noopener">Herramientas de vuelo</a></div>'+
+ '<h2>Aprende</h2><p>'+esc(l.body)+'</p>'+labs.section(k,l)+
  '<h2>Repaso de conceptos</h2><p>Intenta recordar cada significado antes de abrirlo.</p>'+l.terms.map(([a,b])=>'<details><summary>'+esc(a)+'</summary>'+esc(b)+'</details>').join('')+
- '<h2>Bibliografía y recursos</h2>'+l.refs.map(([a,b])=>link(b,a)).join('')+link(l.pdf,'Material de lectura · PDF')+link(l.video,'Ver vídeo')+'<small>Consulta · '+esc(l.date)+' · Texto didáctico de SkyLuxe.</small>'+
- '<div class="actions"><button id="done" class="btn gold">'+(data.done.includes(k)?'✓ Completada':'Marcar como estudiada')+'</button>'+examBtn('lesson:'+k,5)+'</div>'+
+ '<h2>Bibliografía y recursos</h2>'+l.refs.map(([a,b])=>link(b,a)).join('')+link(l.pdf,'Material de lectura · PDF')+'<small>Consulta · '+esc(l.date)+' · Texto didáctico de SkyLuxe.</small>'+
+ '<h2>Evalúate</h2><p>Responde cinco preguntas. Necesitas cuatro aciertos para aprobar.</p><div class="actions"><button id="done" class="btn gold">'+(data.done.includes(k)?'✓ Completada':'Marcar como estudiada')+'</button>'+examBtn('lesson:'+k,5)+'</div>'+
  (next?href('leccion/'+next,'Siguiente · '+lessons[next].title,'textlink'):href('progreso','Ver progreso')),'read');
- if($('baro'))$('baro').oninput=e=>{$('qnh').textContent=e.target.value;$('dial').textContent=(3000+27*(+e.target.value-1013))+' ft'};
+ labs.attach(k,l);
  $('done').onclick=()=>run(async()=>{
  if(data.done.includes(k))return;
  if(uid)await api.request('academy_done',{id:k});
- data.done.push(k);if(!uid)persist();lesson(k)
+ data.done.push(k);if(!uid)persist();$('done').textContent='✓ Completada';$('done').disabled=true
  })
 }
 function shuffle(a){
@@ -154,15 +152,17 @@ function editor(k){
  input('body','Texto de la lección',l.body,'area')+input('example','Ejemplo práctico',l.example,'area')+
  input('terms','Preguntas · mínimo cinco líneas. Respuesta | descripción que debe identificar el alumno',pairs(l.terms),'area')+
  input('refs','Bibliografía · una fuente por línea. Autor, título, edición y capítulo | URL https',pairs(l.refs),'area')+
- input('date','Fecha de consulta',l.date,'date')+'<label>Adjuntar imagen o PDF · hasta 2 MiB<input type="file" id="material" accept="image/png,image/jpeg,application/pdf"></label>'+['image','pdf','video'].map((x,i)=>input(x,['Imagen','PDF','Vídeo de YouTube'][i]+' · enlace HTTPS o archivo adjunto',l[x],'text')).join('')+
+ input('date','Fecha de consulta',l.date,'date')+'<label>Adjuntar imagen o PDF (2 MiB) o vídeo MP4/WebM (8 MiB)<input type="file" id="material" accept="image/png,image/jpeg,application/pdf,video/mp4,video/webm"></label>'+['image','pdf','video'].map((x,i)=>input(x,['Imagen','PDF','Vídeo MP4, WebM o YouTube'][i]+' · enlace HTTPS o archivo adjunto',l[x],'text')).join('')+
  '<div class="actions"><button class="btn" value="draft">Guardar borrador</button><button class="btn gold" value="publish">Publicar lección</button></div><p role="status" id="notice"></p></form>','read');
  const form=$('edit');
  $('import').onchange=async e=>{const file=e.target.files[0];if(file&&file.size<80000)form.elements.body.value=await file.text();else $('notice').textContent='Selecciona un TXT menor de 80 kB.'};
  $('material').onchange=e=>run(async()=>{
  $('notice').textContent=''; const file=e.target.files[0];if(!file)return;
- if(file.size>2097152)throw Error('Máximo 2 MiB.');
+ const limit=file.type.startsWith('video/')?8:2;
+ if(file.size>limit*1048576)throw Error('Máximo '+limit+' MiB.');
  const body=new FormData();body.append('material',file);
  const result=await api.request('academy_upload',body);
+ if(!['video','pdf','image'].includes(result.field))throw Error('No se pudo completar la carga.');
  form.elements[result.field].value=result.url;
  $('notice').textContent='Archivo adjunto. Guarda el borrador o publica la lección.';
  });

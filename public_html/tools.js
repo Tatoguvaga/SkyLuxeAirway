@@ -122,3 +122,5 @@ function openTool(i){
  $('reset').onclick=()=>fields(i);
  fields(i);practice(i);tab(0);$('tool').showModal();$('tool').scrollTop=0
 }
+
+if(/^#[0-5]$/.test(location.hash))openTool(Number(location.hash.slice(1)));

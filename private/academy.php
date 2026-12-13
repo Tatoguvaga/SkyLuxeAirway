@@ -22,16 +22,18 @@ if($action==='academy_upload'){
  if(!$admin)fail('Solo administración.',403);
  throttle('upload:'.$uid,40);
  $f=$_FILES['material'];
- if($f['error']!==UPLOAD_ERR_OK||$f['size']>2097152||!is_uploaded_file($f['tmp_name']))fail('Elige un archivo de hasta 2 MiB.');
+ if($f['error']!==UPLOAD_ERR_OK||$f['size']>8388608||!is_uploaded_file($f['tmp_name']))fail('No se pudo subir el archivo. Revisa el límite de PHP y el tamaño máximo de 8 MiB.');
  $mime=(new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name']);
- if(!in_array($mime,['image/png','image/jpeg','application/pdf'],true))fail('Solo JPG, PNG o PDF.');
- if($mime!=='application/pdf'){
+ $video=in_array($mime,['video/mp4','video/webm'],true);
+ if(!$video&&!in_array($mime,['image/png','image/jpeg','application/pdf'],true))fail('Solo JPG, PNG, PDF, MP4 o WebM.');
+ if(!$video&&$f['size']>2097152)fail('Máximo 2 MiB para imágenes y PDF.');
+ if(!$video&&$mime!=='application/pdf'){
   $size=getimagesize($f['tmp_name']);
   if(!$size||$size[0]*$size[1]>16000000)fail('Imagen no válida o mayor de 16 megapíxeles.');
  }
  $fileId=bin2hex(random_bytes(16));
  query('INSERT INTO academy_files(file_id,mime,bytes) VALUES (?,?,?)',[$fileId,$mime,file_get_contents($f['tmp_name'])]);
- reply(['url'=>'material.php?id='.$fileId,'field'=>$mime==='application/pdf'?'pdf':'image']);
+ reply(['url'=>'material.php?id='.$fileId,'field'=>$video?'video':($mime==='application/pdf'?'pdf':'image')]);
 }
 if($action==='academy_edit'){
  if(!$admin)fail('Solo administración.',403);

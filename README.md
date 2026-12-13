@@ -37,9 +37,17 @@ La opción **Aprendizaje** abre `public_html/academia.html`. Desde HTTP o HTTPS,
 ### Contenidos y evaluaciones
 
 - El curso inicial tiene seis niveles y doce módulos. Se puede estudiar en orden o buscar por tema. La lectura y la práctica de lección son abiertas. Con el servidor configurado, los exámenes de módulo, nivel y final requieren sesión. La ficha de progreso distingue lecturas y evaluaciones.
-- El editor permite crear lecciones en los seis niveles, asignar un módulo por nombre, importar TXT UTF-8, escribir ejemplos, modificar preguntas, adjuntar una imagen y un PDF, enlazar vídeos y añadir bibliografía. Para preguntas se usa una línea por pareja de respuesta y descripción, separadas por una barra vertical. Las alternativas se generan a partir de los otros términos. Cada módulo requiere tres lecciones para su prueba. Conserva al menos cinco lecciones en cada nivel.
+- El editor permite crear lecciones en los seis niveles, asignar un módulo por nombre, importar TXT UTF-8, escribir ejemplos, modificar preguntas, adjuntar una imagen y un PDF, subir vídeos MP4 o WebM de hasta 8 MiB, enlazar vídeos de YouTube y añadir bibliografía. Para preguntas se usa una línea por pareja de respuesta y descripción, separadas por una barra vertical. Las alternativas se generan a partir de los otros términos. Cada módulo requiere tres lecciones para su prueba. Conserva al menos cinco lecciones en cada nivel.
 - Los cambios se guardan en MySQL. Un borrador no sustituye al contenido publicado. Los adjuntos JPG, PNG y PDF requieren Fileinfo, hasta 2 MiB por archivo y límites adecuados de PHP y MySQL. Se sirven solo al formar parte de una lección publicada. Los archivos sustituidos permanecen en la base. Sube solo materiales propios o con autorización.
 - Las pruebas usan 5, 15, 25 y 50 preguntas con aprobado del 80 %. El servidor corrige los intentos de cuentas conectadas. Solo se admite una evaluación simultánea por sesión. La academia muestra los últimos 100 intentos y la cuenta conserva el historial. El certificado imprimible acredita la finalización interna tras completar lecturas, aprobar seis niveles y el examen final. No es una licencia, prueba supervisada ni titulación oficial.
 - El contenido inicial es introductorio y utiliza referencias internacionales. No se debe usar para operar aeronaves reales. Los capítulos citados no sustituyen normativa local ni instrucción profesional.
 
 Pruebas de contenido y navegación con Node: `node tests/academy.cjs`. En el alojamiento de pruebas comprueba PHP con `php -l private/academy.php` y `php -l public_html/material.php`. Verifica también creación de borradores, publicación, adjuntos, corrección y permisos antes de habilitar los servicios para terceros.
+
+### Prácticas y vídeos de la academia
+
+Las 39 lecciones iniciales incluyen una práctica antes de la evaluación. Los vídeos de fuerzas, rumbo, radiales y descenso duran 15 segundos y llevan explicaciones en pantalla sin audio. Estas actividades y vídeos incluidos funcionan sin MySQL.
+
+Para actualizar Hostinger, copia el contenido actualizado de `public_html` y sustituye `private/academy.php` fuera de la carpeta pública. Conserva tu `private/config.php`. Si ya aplicaste las dos migraciones anteriores, no necesitas cambiar el esquema.
+
+Para añadir vídeos propios, abre el editor con una cuenta de administrador verificada, selecciona la lección, adjunta el vídeo o pega el enlace de YouTube, guarda y publica. Comprueba el resultado como visitante. Para archivos de 8 MiB, activa Fileinfo y configura PHP con `upload_max_filesize` de al menos 8M y `post_max_size` de al menos 16M. En MySQL usa `max_allowed_packet` de al menos 16M.

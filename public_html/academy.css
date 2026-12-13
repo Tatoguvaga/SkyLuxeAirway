@@ -32,3 +32,22 @@
 #school #dial{text-align:center;color:#ffcc7c;font:700 2rem monospace}
 @media(max-width:700px){#school .banner{background-position:63% center;background-size:cover}#school .line{flex-wrap:wrap}#school .read{font-size:1rem}}
 @media print{body{background:white!important;color:black!important}header,footer,#school .inner>:not(.cert){display:none!important}#school .cert,#school .cert *{background:white!important;color:#14243a!important}}
+#school .film{margin:28px 0}
+#school .film video,#school .film iframe{display:block;width:100%;aspect-ratio:16/9;border:1px solid #37516b;border-radius:14px;background:#04101f;margin:10px 0}
+#school .scene{display:block;width:100%;height:auto;max-height:350px;stroke:none;fill:none;border-radius:12px;background:linear-gradient(#40608020 1px,transparent 1px),linear-gradient(90deg,#40608020 1px,transparent 1px),radial-gradient(ellipse,#163048,#041221);background-size:28px 28px,28px 28px,cover}
+#school .lab output{margin-left:6px;color:#ffcd7a}
+#school .lab label{display:block;margin-top:12px}
+#school .lab input[type=range]{accent-color:#ffc66d;padding:0;min-height:32px;cursor:pointer}
+#school .airframe{position:relative;width:min(100%,640px);margin:auto}
+#school .hot,#school .clouds span{position:absolute;background:#ffd17d;color:#071627;width:38px;height:38px;border:2px solid #101e30;border-radius:100%;font:bold 17px/34px Arial;box-shadow:0 0 0 5px #ffd17d55}
+#school .hot{transform:translate(-50%,-50%)}
+#school .chips,#school .clouds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px;margin:12px 0}
+#school .chips button{border:1px solid #54728a;padding:15px 10px;border-radius:9px;font-size:1rem;overflow-wrap:anywhere}
+#school .chips b{display:block;color:#ffce77;font-size:1.55rem}
+#school .clouds{grid-template-columns:1fr 1fr}
+#school .clouds button{position:relative;aspect-ratio:1.5;background-image:url(assets/nubes.webp);background-size:200% 200%;border-radius:8px}
+#school .clouds span{top:9px;left:9px}
+#school .lab [aria-pressed=true]{outline:3px solid #70ebd5;outline-offset:1px}
+#school #judgement,#school .transmission{margin:18px 0;padding:14px;background:#061322;border-left:3px solid #73dce3;color:#ddf7ff;font-size:1rem}
+#school .transmission{font:bold 1.15rem/1.7 monospace;color:#74e9c5}
+@media(max-width:500px){#school .hot{width:29px;height:29px;font-size:14px;line-height:24px}#school .chips{grid-template-columns:1fr 1fr}}

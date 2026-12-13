@@ -11,18 +11,34 @@ try{
  $cfg=require dirname(__DIR__).'/private/config.php';
  if(empty($cfg['enabled']))exit;
  $db=new PDO($cfg['dsn'],$cfg['user'],$cfg['password'],[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_EMULATE_PREPARES=>false]);
- $st=$db->prepare('SELECT mime,bytes FROM academy_files WHERE file_id=?');
+ $st=$db->prepare('SELECT mime,OCTET_LENGTH(bytes) AS total FROM academy_files WHERE file_id=?');
  $st->execute([$id]);$row=$st->fetch(PDO::FETCH_ASSOC);
- if(!$row||!in_array($row['mime'],['image/png','image/jpeg','application/pdf'],true))exit;
+ if(!$row||!in_array($row['mime'],['image/png','image/jpeg','application/pdf','video/mp4','video/webm'],true))exit;
  $refs=$db->query('SELECT published FROM academy_lessons WHERE published IS NOT NULL');
  $visible=false;
  while($doc=$refs->fetchColumn()){
   $l=json_decode($doc,true);
-  if(in_array('material.php?id='.$id,[$l['image']??null,$l['pdf']??null],true)){$visible=true;break;}
+  if(in_array('material.php?id='.$id,[$l['image']??null,$l['pdf']??null,$l['video']??null],true)){$visible=true;break;}
  }
  if(!$visible)exit;
  http_response_code(200);
  header('Content-Type: '.$row['mime']);
  if($row['mime']==='application/pdf')header('Content-Disposition: attachment; filename="SkyLuxe-'.$id.'.pdf"');
- echo $row['bytes'];
+ $size=(int)$row['total'];$start=0;$end=$size-1;
+ header('Accept-Ranges: bytes');
+ if(isset($_SERVER['HTTP_RANGE'])&&preg_match('/^bytes=([0-9]*)-([0-9]*)$/D',$_SERVER['HTTP_RANGE'],$m)){
+  if($m[1]==='')$start=max(0,$size-(int)$m[2]);
+  else{
+   $start=(int)$m[1];
+   if($m[2]!=='')$end=min($end,(int)$m[2]);
+  }
+  if($start>$end){http_response_code(416);header("Content-Range: bytes */$size");exit;}
+  http_response_code(206);header("Content-Range: bytes $start-$end/$size");
+ }
+ $length=$end-$start+1;
+ header('Content-Length: '.$length);
+ if($_SERVER['REQUEST_METHOD']==='HEAD')exit;
+ $part=$db->prepare('SELECT SUBSTRING(bytes,?,?) FROM academy_files WHERE file_id=?');
+ $part->execute([$start+1,$length,$id]);
+ echo $part->fetchColumn();
 }catch(Throwable $e){http_response_code(503);}
