@@ -15,7 +15,7 @@ h2{font-size:clamp(1.65rem,2.3vw,2.35rem);letter-spacing:-.04em;margin:0 0 22px}
 dialog{background:#101b2c;color:white;border:1px solid #ffffff30;border-radius:18px;width:min(92%,590px);padding:28px;max-height:88dvh}dialog::backdrop{background:#030911ce;backdrop-filter:blur(6px)}dialog h2{margin:15px 0}dialog h3{margin-top:24px}#close{font-size:1.8rem;line-height:1}#content button{margin:4px 4px 4px 0}input{accent-color:#ffc674;width:100%}output{color:#ffcc78;font-size:1.25rem;font-weight:bold}#answer{margin:15px 0}body:has(dialog[open]){overflow:hidden}
 @media(max-width:1080px){#toggle{display:block}header{height:66px}.live{margin-left:auto}nav{display:none;position:absolute;z-index:4;top:66px;background:#101b2c;left:0;right:0;padding:16px 6%;gap:0;flex-direction:column;align-items:start}nav.open{display:flex}nav button,nav a{padding:12px 0}.tiles{grid-template-columns:1fr 1fr}.tile{aspect-ratio:1.35}.hero{background-position:45% center}}
 @media(max-width:620px){.hero{align-items:end;padding-bottom:38px;height:515px;background:linear-gradient(0deg,#080e18 3%,#080e18e8 37%,transparent 70%),url(assets/sky.webp) 72% top/auto 330px no-repeat}.brand{font-size:1.05rem}.brand svg{width:34px;margin-right:4px}.live{padding:6px 10px;font-size:.85rem}h1{font-size:clamp(3.2rem,14vw,5rem)}.hero p{margin:12px 0 20px;font-size:1rem}.btn{padding:11px 13px;font-size:.91rem}.actions{gap:8px}.tiles{gap:10px}.tile{padding:13px;aspect-ratio:.86}.tile small{display:none}.tile strong{font-size:1.02rem}.tile svg{width:23px}#faq{margin:45px auto}summary{font-size:.96rem}.wrap{width:91%}dialog{padding:20px}}
-</style></head>
+</style><link rel="stylesheet" href="account.css"></head>
 <body id="inicio">
 <header class="wrap"><a class="brand" href="#inicio"><svg viewBox="0 0 64 42"><path d="M1 15h28L61 1 36 23H14zm13 11h20l-7 6H21zm15 9L62 8 38 41z"/></svg><span>SKYLUXE<small style="display:block;font: bold .68rem Arial;letter-spacing:4px;color:#ffca75">AIRWAY</small></span></a>
 <nav id="links"><a href="#inicio">Inicio</a><button data-page="0">Juegos</button><button data-page="1">Aprendizaje</button><a href="herramientas.html">Herramientas de vuelo</a><a href="#faq">Preguntas frecuentes</a></nav>
@@ -29,7 +29,7 @@ dialog{background:#101b2c;color:white;border:1px solid #ffffff30;border-radius:1
 <section id="faq"><h2>Preguntas y respuestas</h2>
 <details><summary>¿Necesito instalar algo para jugar a MAYDAY?</summary><p>Solo necesitas un navegador. Pulsa «Jugar ahora», elige una aeronave y comienza la misión. Puedes jugar sin crear una cuenta.</p></details>
 <details><summary>¿Qué modo me recomiendas para empezar?</summary><p>En Aprendiz puedes leer los mensajes y consultar los instrumentos sin cuenta atrás. Comandante y Experto te dan 45 y 25 segundos por decisión, respectivamente.</p></details>
-<details><summary>¿Dónde se guardan mis puntuaciones?</summary><p>En la bitácora del navegador que uses para jugar. Si cambias de dispositivo o borras los datos del sitio, el historial no te acompañará.</p></details>
+<details><summary>¿Dónde se guardan mis puntuaciones?</summary><p>MAYDAY guarda una bitácora en este navegador. Al finalizar, pulsa «Guardar en mi perfil» para conservar también el resultado en tu cuenta y verlo desde otro dispositivo.</p></details>
 <details><summary>¿Qué diferencia hay entre los juegos y las herramientas?</summary><p>En MAYDAY eliges cómo responder a una emergencia. En Herramientas de vuelo puedes cambiar la velocidad y la altitud para ver cómo varía el perfil de descenso. Ambas experiencias son recreativas.</p></details>
 <details><summary>¿Dónde puedo ver los vuelos en directo?</summary><p>En la sección <button data-page="3" style="color:#ffca75;text-decoration:underline">Directos</button> encontrarás el estado de las emisiones de SkyLuxe Airway.</p></details>
 </section></div></main>
@@ -48,7 +48,7 @@ null,
 const tests=[['¿Qué significa HDG?',['Altitud','Rumbo','Velocidad'],1,'HDG viene de heading. Es la dirección hacia la que apunta la nariz del avión.'],['¿Cuántos minutos son 0,7 horas?',['42 minutos','7 minutos','70 minutos'],0,'Multiplica las horas por 60. Así, 0,7 × 60 = 42.'],['¿Qué representa un nudo?',['Un pie por minuto','Un kilómetro por hora','Una milla náutica por hora'],2,'Los nudos expresan velocidad. La distancia se puede medir en millas náuticas.'],['¿Qué mide el altímetro?',['La velocidad','La altitud','El rumbo'],1,'El altímetro indica la altitud respecto a una referencia.']];
 function quiz(i=0,score=0){
 let box=$('quiz'),q=tests[i];
-if(!q){box.innerHTML='<h3>Resultado · '+score+' de '+i+'</h3><button class="btn gold" onclick="quiz()">Repetir</button>';return}
+if(!q){box.innerHTML='<h3>Resultado · '+score+' de '+i+'</h3><button class="btn gold" onclick="quiz()">Repetir</button>';addPilotSave(box,'quiz','Lectura de cabina',Math.round(100*score/i),score+' aciertos de '+i);return}
 box.innerHTML='<p>Pregunta '+(i+1)+' de '+tests.length+'</p><h3>'+q[0]+'</h3>'+q[1].map(a=>'<button class="btn">'+a+'</button>').join('')+'<div id="answer" aria-live="polite"></div>';
 box.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>{box.querySelectorAll('button').forEach(x=>x.disabled=true);let ok=j===q[2];$('answer').innerHTML='<p>'+(ok?'¡Correcto! ':'Respuesta correcta · '+q[1][q[2]]+'. ')+q[3]+'</p><button class="btn gold">'+(i===3?'Ver resultado':'Siguiente pregunta')+'</button>';$('answer').querySelector('button').onclick=()=>quiz(i+1,score+Number(ok))})
 }
@@ -57,5 +57,4 @@ $('close').onclick=()=>$('modal').close();
 $('modal').onclick=e=>{if(e.target===$('modal')){let r=$('modal').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('modal').close()}};
 const deepLink={'#juegos':0,'#aprendizaje':1,'#directos':3}[location.hash];
 if(deepLink!==undefined){document.querySelector('[data-page="'+deepLink+'"]').click();history.replaceState(null,'',location.pathname)}
-</script></body></html>
-
+</script><script src="account.js"></script></body></html>

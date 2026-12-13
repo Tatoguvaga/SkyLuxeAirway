@@ -88,7 +88,7 @@ body.play{overflow:hidden;padding:0;max-width:none}body.play>header,body.play fo
 #phase{margin-right:12px}
 </style>
 
-<header><div><div class="logo">MAY<em>DAY</em></div><small>SIMULADOR DE EMERGENCIAS AÉREAS</small></div><div><b class="gold">✈ SKYLUXE</b><br><small id="rank"></small></div><button id="audio">♫ Audio ON</button></header>
+<link rel="stylesheet" href="account.css"><header><div><div class="logo">MAY<em>DAY</em></div><small>SIMULADOR DE EMERGENCIAS AÉREAS</small></div><div><b class="gold">✈ SKYLUXE</b><br><small id="rank"></small></div><button id="audio">♫ Audio ON</button></header>
 <dialog id="rotateTip" aria-labelledby="turnTitle" aria-describedby="turnText">
 <svg viewBox="0 0 80 80" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-45 40 40)"><rect x="26" y="13" width="28" height="54" rx="5"/><path d="M37 60h6"/></g><path d="M42 6Q69 6 73 34m-9-7 9 7 4-11M38 74Q11 74 7 46m9 7-9-7-4 11"/></svg>
 <h2 id="turnTitle">Gira el móvil para jugar</h2>
@@ -295,6 +295,7 @@ function finish(ok){
  try{localStorage.setItem('mayday_sla_v1',JSON.stringify(book))}catch{}
  logbook();show('report');beep(ok?850:160,.6);
  $('report').innerHTML=`<small class="gold">SKYLUXE AIRWAY · INFORME DE INCIDENTE</small><h2>${ok?'✈ Aterrizaje completado':'Misión no superada'}</h2><p>${s.p[0]} · ${events[s.e][0]}</p><h1 class="gold">${score}<small> / 100</small></h1><p>${ok?'Las '+s.p[1]+' personas a bordo han llegado a tierra. Destino '+s.airports[s.target][1]+'.':'La simulación ha terminado sin una llegada segura.'}</p><section>Autonomía restante · ${Math.max(0,s.fuel).toFixed(1)} min<br>Controles consultados · ${s.used.size}/6<br>Experiencia obtenida · +${score} XP</section><h3>Investigación del incidente</h3>${s.notes.map(a=>`<p><b class="gold">${a[1]?'−'+a[1]:'✓'}</b> ${a[0]}</p>`).join('')}<div class="row"><button class="primary" onclick="start()">Nueva misión</button><button onclick="show('menu')">Volver al hangar</button></div>`;
+ addPilotSave($('report'),'mayday','MAYDAY · '+s.p[0],score,events[s.e][0]+' · '+(ok?'Aterrizaje completado':'Misión no superada')+' · '+s.used.size+'/6 controles');
 }
 document.addEventListener('keydown',e=>{if(!s?.active||s.paused||e.repeat)return;let i='abc'.indexOf(e.key.toLowerCase());if(i>=0)$('options').children[i]?.click()});
 // Coordenadas de cámara: eje Z positivo hacia delante. La cara del panel está en Z=1.
