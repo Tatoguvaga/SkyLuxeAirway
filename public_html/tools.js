@@ -155,7 +155,7 @@ function expandTools(){
 }
 
 expandTools();
-return {metar, routes, distance, airportNames};
+return {metar, routes, distance, airportNames, airports};
 })();
 function exercise(i){
  const n=2+Math.floor(Math.random()*8);

@@ -39,3 +39,26 @@ for(const legacy of ['',load('flight.js')]){
  vm.runInNewContext(legacy+'\n'+load('tools.js'),{...mock,document:{...mock.document,getElementById:id=>['groups','findTool','total'].includes(id)?null:(cards[id]??={})}});
  assert.equal(cards.catalog.innerHTML.match(/data-open=/g).length,18);
 }
+const elements={};
+const doc={querySelectorAll:()=>[],getElementById:id=>elements[id]??={value:'',add(o){this.value ||= o.value}}};
+const dispatchTest=load('dispatch.js').replace('let second=false,index=0;',`
+for(const a of names)for(const b of names){
+ if(a===b)continue;
+ const data=create(a,b);
+ assert(data.direct>0&&data.other>data.direct);
+ assert.equal(data.alts.length,3);
+ assert(data.alts.every(({n,d},i)=>n!==a&&n!==b&&(!i||d>=data.alts[i-1].d)));
+ assert(!/NaN|undefined|Infinity/.test(chart(data,data.alts[0].n,true)));
+}
+let second=false,index=0;`);
+vm.runInNewContext(load('tools.js')+';'+dispatchTest,{...mock,document:doc,Option:function(name,value){this.value=value}});
+assert(elements.plan.innerHTML.includes('LEBL → LEMD'));
+elements.swap.onclick();
+assert(elements.plan.innerHTML.includes('LEMD → LEBL'));
+elements.plane.value='Diamond DA62';
+elements.plane.onchange();
+assert(elements.plan.innerHTML.includes('160 kt'));
+elements.arr.value=elements.dep.value;
+elements.arr.onchange();
+assert(elements.plan.textContent.includes('distinto'));
+console.log('OK: 2450 airport pairs, aircraft, swap and invalid destination');

@@ -124,7 +124,7 @@ function diagram(k,l){
 function section(k,l){
  const lab=interactive[k],target=targets[k];
  const prompt=lab?.goal||target?.[1]||'Selecciona el concepto que corresponde a esta descripción. '+l.terms[0][1];
- const extra=Object.hasOwn(tool,k)?'<div class="actions"><a class="textlink" href="herramientas.html?v=19#'+tool[k]+'" target="_blank" rel="noopener">Abrir '+['calculadora de descenso','calculadora de ascenso','calculadora de combustible','tiempo de vuelo','conversor QNH','calculadora de viento'][tool[k]]+'</a>'+(k==='l5_4'?' · <a class="textlink" href="herramientas.html?v=19#1" target="_blank" rel="noopener">Abrir calculadora de ascenso</a>':'')+'</div>':'';
+ const extra=Object.hasOwn(tool,k)?'<div class="actions"><a class="textlink" href="herramientas.html?v=20#'+tool[k]+'" target="_blank" rel="noopener">Abrir '+['calculadora de descenso','calculadora de ascenso','calculadora de combustible','tiempo de vuelo','conversor QNH','calculadora de viento'][tool[k]]+'</a>'+(k==='l5_4'?' · <a class="textlink" href="herramientas.html?v=20#1" target="_blank" rel="noopener">Abrir calculadora de ascenso</a>':'')+'</div>':'';
  return movie(k,l.video)+'<h2>3. Práctica</h2><section class="panel lab"><span class="eyebrow">'+esc(lab?.heading||target?.[0]||'Relaciona conceptos')+'</span><p>'+esc(prompt)+'</p>'+
  (lab?'<div id="sketch"></div>'+lab.controls.map(([name,min,max,step,v,u],j)=>`<label>${name} <output id="out${j}">${v} ${u}</output><input type="range" min="${min}" max="${max}" step="${step}" value="${v}"></label>`).join(''):diagram(k,l))+
  '<div role="status" id="judgement"></div><button id="restartLab" class="textlink">Reiniciar práctica</button></section>'+
