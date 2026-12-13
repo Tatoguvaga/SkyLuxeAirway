@@ -1,5 +1,9 @@
 (()=>{
 'use strict';
+if(location.hostname.endsWith('.github.io')){
+ window.pilotAPI={user:()=>null,request:async()=>null};
+ return;
+}
 const by=id=>document.getElementById(id);
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const box=document.createElement('dialog');
