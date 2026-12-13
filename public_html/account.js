@@ -10,7 +10,8 @@ let state={},pending=null,token='',busy=false;
 const offline='Las cuentas aún no están disponibles en este servidor. Puedes seguir utilizando la web como invitado.';
 async function request(action,data={}){
  const options={cache:'no-store',credentials:'same-origin'};
- if(action)Object.assign(options,{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':state.csrf},body:JSON.stringify({...data,action})});
+ if(data instanceof FormData)Object.assign(options,{method:'POST',headers:{'X-CSRF-Token':state.csrf},body:data});
+ else if(action)Object.assign(options,{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':state.csrf},body:JSON.stringify({...data,action})});
  let response;
  try{
   const res=await fetch('api.php',options);
@@ -25,7 +26,8 @@ const btn=(a,t,c='link')=>'<button type="button" class="'+c+'" data-act="'+a+'">
 function header(){
  bar.innerHTML=state.user?btn('profile','Mi perfil','join')+btn('logout','Salir',''):btn('login','Iniciar sesión','')+btn('register','Crear cuenta gratis','join')
 }
-async function refresh(){state=await request();header()}
+async function refresh(){state=await request();header();window.dispatchEvent(new CustomEvent('pilotstate',{detail:state.user||null}))}
+window.pilotAPI={request,user:()=>state.user,login:()=>bar.querySelector('button').click()};
 function view(title,html){
  box.innerHTML='<div class="pilotTop">✈ SKYLUXE AIRWAY'+btn('close','Cerrar')+'</div><h2 id="pilotTitle">'+esc(title)+'</h2>'+html+'<div role="alert" id="pilotError"></div>';
  if(!box.open)box.showModal();
@@ -41,7 +43,7 @@ function auth(type){
  (reset||del?'':field('Correo electrónico','email','email','email'))+
  (type==='forgot'?'':field(create||reset?'Contraseña (mínimo 12 caracteres)':'Contraseña','password',create||reset?'new-password':'current-password','password'))+
  (create||reset?field('Confirma la contraseña','confirmation','new-password','password'):'')+
- (create?'<details><summary>Condiciones y privacidad</summary><p>'+esc(state.owner)+' utiliza tu alias, correo y hash de la contraseña para gestionar el acceso. Los resultados que guardes son privados. Usamos una cookie de sesión y límites temporales de acceso. La bitácora local de MAYDAY es independiente. Puedes eliminar tu cuenta desde el perfil. Contacto: '+esc(state.contact)+'.</p><p>Uso recreativo. No utilices estas herramientas en vuelos reales.</p></details><label><input name="accept" type="checkbox" required>Acepto las condiciones y he leído la información de privacidad.</label>':'')+
+ (create?'<details><summary>Condiciones y privacidad</summary><p>'+esc(state.owner)+' utiliza tu alias, correo y hash de la contraseña para gestionar el acceso. Los resultados que guardes son privados. En la academia se guardan automáticamente los avances e intentos de tu cuenta. Usamos una cookie de sesión y límites temporales de acceso. La bitácora local de MAYDAY es independiente. Puedes eliminar tu cuenta desde el perfil. Contacto: '+esc(state.contact)+'.</p><p>Uso recreativo. No utilices estas herramientas en vuelos reales.</p></details><label><input name="accept" type="checkbox" required>Acepto las condiciones y he leído la información de privacidad.</label>':'')+
  '<button class="join">'+label+'</button></form>'+
  (login?btn('forgot','Olvidé mi contraseña')+btn('register','Crear cuenta gratis'):del?btn('profile','Cancelar'):btn('login','Ya tengo cuenta'))+
  (pending?btn('close','Seguir sin guardar'):''))
@@ -71,7 +73,7 @@ async function historyPage(before=0){
   let u=state.user,x=Number(stats.xp),rank=[0,500,1500,3000,5000,10000,20000,35000,50000].filter(n=>x>=n).length-1;
   view(u.nickname,'<p>SLA-'+String(u.id).padStart(5,'0')+' · '+ranks[rank]+' · '+x+' XP</p>'+
   (!u.verified_at?'<p>Correo pendiente de confirmar. Revisa tu bandeja de entrada.</p>'+btn('resend','Reenviar enlace'):'')+
-  '<div class="pilotMetrics">'+[['Partidas',stats.games],['Mejor partida',stats.best],['Evaluaciones',stats.tests],['Cálculos',stats.calculations]].map(([k,v])=>'<div>'+k+'<b>'+(v||0)+'</b></div>').join('')+'</div><p>Los XP personales suman tus puntuaciones guardadas. La bitácora local de MAYDAY se conserva aparte.</p><h3>Historial privado · UTC</h3><div id="pilotRecords"></div>'+btn('logout','Cerrar sesión')+btn('delete','Eliminar cuenta'))
+  '<div class="pilotMetrics">'+[['Partidas',stats.games],['Mejor partida',stats.best],['Evaluaciones',stats.tests],['Cálculos',stats.calculations]].map(([k,v])=>'<div>'+k+'<b>'+(v||0)+'</b></div>').join('')+'</div><p>Los XP personales suman tus puntuaciones guardadas. La bitácora local de MAYDAY se conserva aparte.</p><h3><a href="academia.html#progreso">Mi academia</a> · Historial privado UTC</h3><div id="pilotRecords"></div>'+btn('logout','Cerrar sesión')+btn('delete','Eliminar cuenta'))
  }
  by('older')?.remove();
  const list=by('pilotRecords');

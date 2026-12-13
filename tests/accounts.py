@@ -24,18 +24,29 @@ for i in range(2):
     call(guest,'register',session['csrf'],nick=nick,email=email,password=password,accept=True)
     csrf=call(guest)['csrf']
     assert call(guest,'history',csrf)['records']==[]
+    state=call(guest,'academy_list',csrf)
+    assert not state['admin'] and not state['done']
+    call(guest,'academy_edit',csrf,403)
     if i==0:
+        call(guest,'academy_done',csrf,id='l1_1')
+        exam=call(guest,'academy_start',csrf,exam='lesson:l1_1')
+        assert len(exam['items'])==5
+        answers=[idx for key,idx in exam['items']]
+        result=call(guest,'academy_finish',csrf,nonce=exam['nonce'],answers=answers)
+        assert result['score']==100
+        assert 'l1_1' in call(guest,'academy_list',csrf)['done']
+        call(guest,'academy_finish',csrf,400,nonce=exam['nonce'],answers=answers)
         first=(guest,csrf,password,email)
         for _ in range(2):
             call(guest,'save',csrf,key='00000000-0000-4000-8000-000000000001',kind='mayday',title='Test',score=80,detail='Prueba')
-        assert len(call(guest,'history',csrf)['records'])==1
+        assert len(call(guest,'history',csrf)['records'])==2
         guest=client()
     else: call(guest,'delete',csrf,password=password)
 guest,csrf,password,email=first
 call(guest,'logout',csrf)
 call(guest,'login',call(guest)['csrf'],password=password,email=email)
 csrf=call(guest)['csrf']
-assert int(call(guest,'history',csrf)['stats']['xp'])==80
+assert int(call(guest,'history',csrf)['stats']['xp'])==180
 call(guest,'delete',csrf,password=password)
 assert not call(guest)['user']
 print('OK')

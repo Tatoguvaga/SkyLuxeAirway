@@ -7,5 +7,6 @@ return [
  'from'=>'cuentas@skyluxeairway.es',
  'contact'=>'CAMBIAR',
  'owner'=>'CAMBIAR',
+ 'academy_admin_id'=>0,
  'enabled'=>false,
 ];

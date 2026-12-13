@@ -64,7 +64,7 @@ try{
  }
  if($_SERVER['REQUEST_METHOD']==='GET')reply(['enabled'=>true,'user'=>$me,'csrf'=>$_SESSION['csrf'],'owner'=>$cfg['owner'],'contact'=>$cfg['contact']]);
  if($_SERVER['REQUEST_METHOD']!=='POST'||!hash_equals($_SESSION['csrf'],$_SERVER['HTTP_X_CSRF_TOKEN']??''))fail('Sesión caducada. Recarga la página.',403);
- $input=json_decode(file_get_contents('php://input',false,null,0,12000),true,8);
+ $input=isset($_FILES['material'])?['action'=>'academy_upload']:json_decode(file_get_contents('php://input',false,null,0,120000),true,8);
  if(!is_array($input))fail('Solicitud no válida.');
  $action=value('action');
  if($action==='logout'){rotateSession();reply(['ok'=>true]);}
@@ -105,6 +105,7 @@ try{
   }
   $db->commit();if($action==='reset')rotateSession();reply(['ok'=>true]);
  }
+ if(str_starts_with($action,'academy_'))require dirname(__DIR__).'/private/academy.php';
  if(!$me)fail('Inicia sesión.',401);
  $uid=$me['id'];
  if($action==='delete'){
