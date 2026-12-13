@@ -42,23 +42,14 @@ const icons=['M8 6h8c4 0 4 3 6 11 0 3-3 4-5 1l-2-2H9l-2 2c-2 3-5 2-5-1C4 9 4 6 8
 $('tiles').innerHTML=titles.map((title,i)=>`<button class="tile" data-page="${i}"><img alt="" src="assets/${i}.webp"><span><svg viewBox="0 0 24 24"><path d="${icons[i]}"/></svg><strong>${title}</strong><small>${['MAYDAY y quiz de cabina','SkyLuxe Academy · Seis niveles','Calculadoras y conversiones','Vuelos con SkyLuxe Airway'][i]}</small></span></button>`).join('');
 const pages=[
 '<h2>MAYDAY 2.0</h2><p>Elige entre seis aeronaves y seis emergencias. Si quieres una sorpresa, deja que el juego escoja el incidente.</p><ol><li>Lee el mensaje del copiloto y revisa los controles de la cabina.</li><li>Arrastra el parabrisas para mirar alrededor. Pulsa el radar para ampliarlo.</li><li>Decide con los botones o las teclas A, B y C. Al terminar, consulta el informe de vuelo.</li></ol><p>Simulación de entretenimiento. No apta para formación de vuelo real.</p><a class="btn gold" href="mayday.html">Iniciar MAYDAY</a>',
-'<h2>¿Sabes leer la cabina?</h2><div id="quiz"></div>',
+'',
 null,
 '<h2>Vuelos en directo</h2><p>Ahora mismo no hay ninguna emisión programada.</p><h3>Microsoft Flight Simulator</h3><p>Este será el espacio para seguir los vuelos de SkyLuxe Airway desde la cabina. Mientras tanto, puedes practicar con una misión de MAYDAY.</p><a class="btn gold" href="mayday.html">Jugar a MAYDAY</a>'];
-const tests=[['¿Qué significa HDG?',['Altitud','Rumbo','Velocidad'],1,'HDG viene de heading. Es la dirección hacia la que apunta la nariz del avión.'],['¿Cuántos minutos son 0,7 horas?',['42 minutos','7 minutos','70 minutos'],0,'Multiplica las horas por 60. Así, 0,7 × 60 = 42.'],['¿Qué representa un nudo?',['Un pie por minuto','Un kilómetro por hora','Una milla náutica por hora'],2,'Los nudos expresan velocidad. La distancia se puede medir en millas náuticas.'],['¿Qué mide el altímetro?',['La velocidad','La altitud','El rumbo'],1,'El altímetro indica la altitud respecto a una referencia.']];
-function quiz(i=0,score=0){
-let box=$('quiz'),q=tests[i];
-if(!q){box.innerHTML='<h3>Resultado · '+score+' de '+i+'</h3><button class="btn gold" onclick="quiz()">Repetir</button>';window.addPilotSave?.(box,'quiz','Lectura de cabina',Math.round(100*score/i),score+' aciertos de '+i);return}
-box.innerHTML='<p>Pregunta '+(i+1)+' de '+tests.length+'</p><h3>'+q[0]+'</h3>'+q[1].map(a=>'<button class="btn">'+a+'</button>').join('')+'<div id="answer" aria-live="polite"></div>';
-box.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>{box.querySelectorAll('button').forEach(x=>x.disabled=true);let ok=j===q[2];$('answer').innerHTML='<p>'+(ok?'¡Correcto! ':'Respuesta correcta · '+q[1][q[2]]+'. ')+q[3]+'</p><button class="btn gold">'+(i===3?'Ver resultado':'Siguiente pregunta')+'</button>';$('answer').querySelector('button').onclick=()=>quiz(i+1,score+Number(ok))})
-}
-document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{let i=+b.dataset.page;if(i===0&&b.classList.contains('tile')){location.href='juegos.html';return}if(i===1&&location.hash!=='#quiz'){location.href='academia.html?v=laminas39';return}if(i===2){location.href='herramientas.html';return}$('label').textContent=titles[i].toUpperCase();$('content').innerHTML=pages[i];if(i===1)quiz();$('modal').showModal();$('modal').scrollTop=0});
+document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{let i=+b.dataset.page;if(i===0&&b.classList.contains('tile')){location.href='juegos.html';return}if(i===1){location.href='academia.html?v=laminas39';return}if(i===2){location.href='herramientas.html';return}$('label').textContent=titles[i].toUpperCase();$('content').innerHTML=pages[i];$('modal').showModal();$('modal').scrollTop=0});
 $('close').onclick=()=>$('modal').close();
 $('modal').onclick=e=>{if(e.target===$('modal')){let r=$('modal').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('modal').close()}};
 if(location.hash==='#juegos')location.replace('juegos.html');
-if(location.hash==='#quiz'&&new URLSearchParams(location.search).has('juegos')){
- $('modal').addEventListener('close',()=>location.replace('juegos.html'),{once:true});
-}
-const deepLink={'#como-jugar':0,'#quiz':1,'#aprendizaje':1,'#directos':3}[location.hash];
+if(location.hash==='#quiz')location.replace('quiz/index.html');
+const deepLink={'#como-jugar':0,'#aprendizaje':1,'#directos':3}[location.hash];
 if(deepLink!==undefined){document.querySelector('[data-page="'+deepLink+'"]').click();history.replaceState(null,'',location.pathname)}
 </script><script src="account.js?v=games1"></script></body></html>

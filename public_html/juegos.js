@@ -11,9 +11,9 @@ const games = [
   },
   {
     title: 'Quiz de cabina',
-    description: 'Pon a prueba tus conocimientos de vuelo en cuatro preguntas.',
+    description: 'Interpreta los instrumentos en 300 retos y seis modos de juego.',
     image: 'assets/1.webp',
-    href: 'index.html?juegos=1#quiz',
+    href: 'quiz/index.html',
     icon: 'M3 17a10 10 0 1 1 18 0 M5 13h2 M12 6v2 M17 13h2 M12 16l4-6 M9 19h6',
     action: 'Empezar quiz'
   }

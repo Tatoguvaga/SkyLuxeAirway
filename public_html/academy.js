@@ -8,7 +8,7 @@ let levels,base,lessons,data={},ids=[],active,connected=false,uid=0,local={},ser
 const storageKey='sky-academy-v1';
 function persist(){try{localStorage.setItem(storageKey,JSON.stringify(local))}catch{}}
 function navigation(){
- return '<div class="crumb">'+href('inicio','Academia','')+href('temas','Temario','')+href('progreso','Mi progreso','')+'<a href="index.html#quiz">Quiz rápido</a>'+(data.admin?href('admin','Administrar',''):'')+'</div>'
+ return '<div class="crumb">'+href('inicio','Academia','')+href('temas','Temario','')+href('progreso','Mi progreso','')+'<a href="quiz/index.html">Quiz de cabina</a>'+(data.admin?href('admin','Administrar',''):'')+'</div>'
 }
 function page(html,style=''){
  root.innerHTML='<div class="inner '+style+'">'+navigation()+html+'</div>';
