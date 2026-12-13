@@ -5,13 +5,20 @@ const element=id=>nodes[id]??={querySelector(q){return q==='.lab'?element('lab')
 const sandbox={URL,document:{getElementById:element},window:{pilotAPI:{user:()=>null},addEventListener(){},scrollTo(){}},location:{hash:''},localStorage:{setItem(){}},assert,course,console};
 const source=fs.readFileSync(__dirname+'/../public_html/academy.js','utf8');
 const labSource=fs.readFileSync(__dirname+'/../public_html/lab.js','utf8');
-vm.runInNewContext(labSource+'\n'+source.slice(0,source.lastIndexOf('run(load)'))+`
+const plates=fs.readFileSync(__dirname+'/../public_html/plates.js','utf8');
+vm.runInNewContext(plates+labSource+'\n'+source.slice(0,source.lastIndexOf('run(load)'))+`
 levels=course.levels;lessons=course.lessons;ids=Object.keys(lessons);local=data={done:[],passed:[],attempts:[]};
 assert.equal(ids.length,39);
 assert.equal(levels.length,6);
 intro();topicPage();
 for(const id of ids){
+ const pins=platePoints[id].map((_,i)=>({dataset:{pin:String(i)},setAttribute(key,v){this.pressed=v}}));
+ root.querySelectorAll=q=>q==="[data-pin]"?pins:[];
  const item=lessons[id];lesson(id);
+ for(const pin of pins){pin.onclick();assert.equal(pin.pressed,"true");assert($("meaning").innerHTML.includes(esc(platePoints[id][+pin.dataset.pin][0])))}
+ assert(root.innerHTML.includes('assets/academy/'+id+'.svg'));
+ assert(plateEntries(id,item).length>=2);
+ assert.equal(plateEntries(id,item).length,platePoints[id].length);
  assert(labs.interactive[id]||labs.targets[id],id);
  assert(!root.innerHTML.includes('Pruébalo en el simulador'));
  let last=-1;

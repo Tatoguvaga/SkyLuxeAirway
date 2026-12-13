@@ -62,18 +62,38 @@ function level(n){
  return '<h2>'+esc(g)+'</h2><div class="panel">'+list.map(k=>`<a class="line" href="#leccion/${k}">${esc(lessons[k].title)}<small>${data.done.includes(k)?'✓ Completada':'Estudiar'}</small></a>`).join('')+'<div class="actions">'+(list.length>=3?examBtn('module:'+list[0],15):'')+'</div></div>'
  }).join('')+'<h2>Examen de nivel</h2>'+examBtn('level:'+n,25))
 }
+function plateEntries(k,l){
+ return (Object.hasOwn(platePoints,k)?platePoints[k]:[]).map(([name,x,y],i)=>({name,x,y,i,term:l.terms.find(t=>t[0]===name)})).filter(e=>e.term)
+}
+function illustration(k,l){
+ const list=plateEntries(k,l);
+ if(!list.length)return '';
+ const pins=list.map(({i,x,y,name})=>`<button class="pin" data-pin="${i}" style="left:${x/8}%;top:${y/4.2}%" aria-label="${i+1}. ${esc(name)}"></button>`).join('');
+ const keys=list.map(({i,name})=>`<button data-pin="${i}">${i+1} · ${esc(name)}</button>`).join('');
+ return `<figure class="plate"><div class="drawing"><img width="800" height="420" alt="${esc(l.title)}. ${esc(list.map(p=>p.name).join(', '))}" src="assets/academy/${k}.svg">${pins}</div><figcaption>Selecciona un número o un nombre para explorar la imagen.<div class="keys">${keys}</div><div class="meaning" aria-live="polite" id="meaning"></div></figcaption></figure>`
+}
+function bindPlate(k,l){
+ const list=plateEntries(k,l),buttons=root.querySelectorAll('[data-pin]');
+ if(!list.length)return;
+ function show(i){
+  const item=list.find(e=>e.i===i);
+  buttons.forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.pin===i)));
+  $('meaning').innerHTML='<strong>'+esc(item.name)+'</strong> · '+esc(item.term[1])
+ }
+ buttons.forEach(b=>b.onclick=()=>show(+b.dataset.pin));show(list[0].i)
+}
 function lesson(k){
  const l=lessons[k],next=ids[ids.indexOf(k)+1];
  page(href('nivel/'+l.level,'Nivel '+l.level+' · '+l.group,'eyebrow')+'<h1>'+esc(l.title)+'</h1>'+
- '<h2>1. Explicación del tema</h2><p>'+esc(l.body)+'</p>'+
+ '<h2>1. Explicación del tema</h2>'+illustration(k,l)+'<p>'+esc(l.body)+'</p>'+
  (resource(l.image)?'<img alt="'+esc(l.title)+'" referrerpolicy="no-referrer" src="'+esc(l.image)+'">':'')+
- '<dl class="conceptos">'+l.terms.map(([a,b])=>'<div><dt>'+esc(a)+'</dt><dd>'+esc(b)+'</dd></div>').join('')+'</dl>'+
+ '<details><summary>Glosario del tema</summary><dl class="conceptos">'+l.terms.map(([a,b])=>'<div><dt>'+esc(a)+'</dt><dd>'+esc(b)+'</dd></div>').join('')+'</dl></details>'+
  '<details><summary>Bibliografía y recursos</summary>'+l.refs.map(([a,b])=>link(b,a)).join('')+link(l.pdf,'Material de lectura · PDF')+'<small>Consulta · '+esc(l.date)+' · Texto didáctico de SkyLuxe.</small></details>'+
  '<h2>2. Ejemplo resuelto</h2><div class="panel caso"><p>'+esc(l.example)+'</p></div>'+labs.section(k,l)+
  '<div class="actions"><button id="done" class="btn">'+(data.done.includes(k)?'✓ Completada':'Marcar como estudiada')+'</button></div>'+
  '<h2>4. Examen de la lección</h2><p>Responde cinco preguntas. Necesitas cuatro aciertos para aprobar.</p><div class="actions">'+href('examen/lesson:'+k,passed('lesson:'+k)?'Repetir examen':'Empezar examen','btn gold')+'</div>'+
  (next?href('leccion/'+next,'Siguiente · '+lessons[next].title,'textlink'):href('progreso','Ver progreso')),'read');
- labs.attach(k,l);
+ bindPlate(k,l);labs.attach(k,l);
  $('done').onclick=()=>run(async()=>{
  if(data.done.includes(k))return;
  if(uid)await api.request('academy_done',{id:k});

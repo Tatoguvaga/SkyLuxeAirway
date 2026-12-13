@@ -57,3 +57,14 @@
 #school .conceptos dd{margin:4px 0 0;color:#d4dfef;line-height:1.6}
 #school .caso{border-left:4px solid #ffcb78}
 #school .caso p{margin:0;white-space:pre-line}
+#school .plate{margin:0 0 24px;border:1px solid #335571;border-radius:18px;background:#0d1d30;overflow:hidden}
+#school .drawing{position:relative}
+#school .drawing img{width:100%;height:auto;max-height:none;display:block;margin:0;border:0;border-radius:0}
+#school .plate .pin{position:absolute;transform:translate(-50%,-50%);width:clamp(24px,8%,42px);padding:0;aspect-ratio:1;border-radius:50%;background:transparent}
+#school .pin:is(:hover,:focus-visible,[aria-pressed=true]){box-shadow:0 0 0 3px #86edff,0 0 16px #75e6fa;outline:none}
+#school .plate figcaption{padding:16px;color:#c6d6e8}
+#school .keys{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#school .keys button{border:1px solid #476784;border-radius:20px;padding:8px 13px;color:white;font-size:.94rem}
+#school .keys button[aria-pressed=true]{background:#ffcb78;color:#101f33;border-color:#ffcb78}
+#school .meaning{border-left:3px solid #75e6fa;padding:6px 12px;color:#e3efff}
+#school .meaning strong{color:#75e6fa}
