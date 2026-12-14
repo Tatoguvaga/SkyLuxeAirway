@@ -26,7 +26,7 @@ dialog{background:#101b2c;color:white;border:1px solid #ffffff30;border-radius:1
 #desk .resources{line-height:1.75;overflow-wrap:anywhere}
 #desk .leaflet-popup-content{color:#102740}
 #desk .fuel{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
-</style></head>
+</style><style>#desk #choices button{color:#92ddff;padding:8px}#geo .pickTag{background:#e2f6ff;color:#073462;border:1px solid #2484bc;font:bold 12px monospace;padding:1px 4px;pointer-events:none}#geo .icaoTag{pointer-events:none}#desk #fixList .layers{gap:6px;margin:6px 0}</style></head>
 <body id="inicio">
 <header class="wrap"><a class="brand" href="index.html#inicio"><svg viewBox="0 0 64 42"><path d="M1 15h28L61 1 36 23H14zm13 11h20l-7 6H21zm15 9L62 8 38 41z"/></svg><span>SKYLUXE<small style="display:block;font: bold .68rem Arial;letter-spacing:4px;color:#ffca75">AIRWAY</small></span></a>
 <nav id="links"><a href="index.html#inicio">Inicio</a><a href="juegos.html">Juegos</a><a href="academia.html">Aprendizaje</a><a href="herramientas.html?v=22">Herramientas de vuelo</a><a href="index.html#faq">Preguntas frecuentes</a></nav>
@@ -85,17 +85,11 @@ dialog{background:#101b2c;color:white;border:1px solid #ffffff30;border-radius:1
 <label>Grados<input id="variation" type="number" step="any" min="-180" max="180" placeholder="Ej. −2"></label></details>
 <small>Tabla española entre aeropuertos españoles y general en los demás casos. En manual introduce la altitud final, incluidos los 500 ft de VFR.</small>
 <fieldset style="margin-top:16px"><legend>Ruta al destino</legend>
-<label>Planificación<select id="routeMode"><option value="auto">Automática</option><option value="manual">Manual · por coordenadas</option></select></label>
+<label>Planificación<select id="routeMode"><option value="auto">Automático</option><option value="manual">Manual</option></select></label>
 <small id="routeInfo" aria-live="polite"></small>
 <div id="editor" hidden>
-<div class="flightRules fuel">
-<label>Nombre<input id="fixName" placeholder="PUNTO1" maxlength="12"></label>
-<label>Latitud<input id="fixLat" inputmode="decimal" placeholder="41.3500"></label>
-<label>Longitud<input id="fixLon" inputmode="decimal" placeholder="−1.2500"></label>
-</div>
-<small>Grados decimales. Sur y oeste en negativo. También puedes pulsar el mapa para rellenar las coordenadas.</small>
-<div class="layers"><button type="button" id="appendFix">+ Añadir punto</button><button type="button" id="copyFix">Copiar ruta automática</button></div>
-<small role="alert" id="fixError"></small>
+<label>Buscar punto<input id="findFix" type="search" autocomplete="off" placeholder="Nombre o indicativo"></label>
+<div class="layers" id="choices"></div>
 <div id="fixList"></div></div></fieldset>
 <div class="layers"><label><input id="terrain" type="checkbox"> Relieve</label><label><input id="fir" type="checkbox"> Espacios FIR · VATSIM</label><label><input id="rwy" type="checkbox"> Pistas</label></div>
 <details><summary>Aerovías y espacios adicionales · importar GeoJSON</summary><small>Selecciona líneas o polígonos WGS84 de tu simulador. Pulsa sobre la capa para ver nombre y límites disponibles.</small><input type="file" id="overlay" accept=".json,.geojson" aria-label="Capa GeoJSON"><small id="fileStatus"></small></details>
@@ -114,4 +108,4 @@ dialog{background:#101b2c;color:white;border:1px solid #ffffff30;border-radius:1
 <div id="calc"><div id="fields"></div><div id="results" aria-live="polite"></div><button id="reset">Restablecer valores</button></div>
 <div id="learn" hidden></div><div id="practice" hidden></div>
 <small>Solo para simulación. No utilizar en vuelos reales.</small>
-</dialog><script src="tools.js?v=20"></script><script src="dispatch.js?v=24"></script><script src="account.js?v=games1"></script></body></html>
+</dialog><script src="tools.js?v=20"></script><script src="dispatch.js?v=25"></script><script src="account.js?v=games1"></script></body></html>
