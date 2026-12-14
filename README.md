@@ -51,3 +51,10 @@ Las 39 lecciones iniciales incluyen una práctica antes de la evaluación. Los v
 Para actualizar Hostinger, copia el contenido actualizado de `public_html` y sustituye `private/academy.php` fuera de la carpeta pública. Conserva tu `private/config.php`. Si ya aplicaste las dos migraciones anteriores, no necesitas cambiar el esquema.
 
 Para añadir vídeos propios, abre el editor con una cuenta de administrador verificada, selecciona la lección, adjunta el vídeo o pega el enlace de YouTube, guarda y publica. Comprueba el resultado como visitante. Para archivos de 8 MiB, activa Fileinfo y configura PHP con `upload_max_filesize` de al menos 8M y `post_max_size` de al menos 16M. En MySQL usa `max_allowed_packet` de al menos 16M.
+
+
+### Directos de SkyLuxe
+
+Publica juntos public_html/index.html, public_html/live.js y public_html/live.php. Sin API funcionan los enlaces a @SkyLuxeFlightSimulator. Para activar la consulta de emisiones públicas, habilita YouTube Data API v3 en Google Cloud y restringe una clave a esa API. Configura YOUTUBE_API_KEY en el servidor o añade `'youtube_api_key'=>'TU_CLAVE',` al array de private/config.php solo en el alojamiento. No uses la clave de emisión de OBS. No subas secretos al repositorio.
+
+Requiere PHP 8, cURL y escritura en private para skyluxe-youtube-cache.json. Excluye live.php de cachés públicas. La respuesta JSON incluye status ok si se pudo consultar el canal o link si solo hay enlaces. La ventana consulta cada minuto las 50 publicaciones más recientes de la lista de subidas. Puede haber retrasos u omisiones. Los enlaces al canal permanecen disponibles. El chat requiere HTTPS y que YouTube permita insertarlo. Comprueba con un vuelo público que el vídeo permite inserción y que cerrar la ventana detiene el reproductor.
