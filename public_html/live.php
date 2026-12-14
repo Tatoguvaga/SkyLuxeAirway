@@ -18,6 +18,7 @@ function youtube(string $resource, array $params, string $key, bool $retry=false
     $ch = curl_init('https://youtube.googleapis.com/youtube/v3/'.$resource.'?'.http_build_query($params));
     curl_setopt_array($ch, [
         CURLOPT_HTTPHEADER => $retry ? ['Accept: application/json'] : ['X-Goog-Api-Key: '.$key],
+        CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4,
         CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 3, CURLOPT_TIMEOUT => 6
     ]);
     $raw = curl_exec($ch);
@@ -25,13 +26,20 @@ function youtube(string $resource, array $params, string $key, bool $retry=false
     $http=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);
     if ($http!==200) {
         $error=json_decode($raw,true)['error'] ?? [];
+        // El mensaje de Google se conserva fuera de public_html, nunca en la respuesta.
+        $detailText=str_replace([$key,rawurlencode($key)],'[oculto]',(string)($error['message']??''));
+        $detailText=preg_replace('/AIza[0-9A-Za-z_-]+/','[oculto]',$detailText);
+        $detailText=preg_replace('/[[:cntrl:]]+/',' ',$detailText);
+        $log=dirname(__DIR__).'/private/youtube-diagnostico.log';
+        $entry=gmdate('c').' UTC | '.$resource.' | HTTP '.$http.' | IPv4'.PHP_EOL;
+        file_put_contents($log,$entry.substr($detailText,0,800).PHP_EOL,LOCK_EX);
         $reason=$error['errors'][0]['reason'] ?? '';
         foreach (($error['details']??[]) as $detail) {
             if (!empty($detail['reason'])) { $reason=$detail['reason']; break; }
         }
         // No devolver mensajes de Google, direcciones IP ni datos de la clave.
         $message=strtolower((string)($error['message']??''));
-        if (str_contains($message,'requests from this ip') || str_contains($message,'ip address restriction')) {
+        if (str_contains($message,'requests from this ip') || str_contains($message,'ip address restriction') || str_contains($message,'ip address of the caller') || str_contains($message,'ip address is not allowed')) {
             $reason='API_KEY_IP_ADDRESS_BLOCKED';
         }
         $unidentified=str_contains($message,'unregistered callers') || str_contains($message,'unregistered caller') || str_contains($message,'without established identity') || $reason==='API_KEY_MISSING';
@@ -80,7 +88,7 @@ try {
     $file = fopen($dir.'skyluxe-youtube-cache.json','c+');
     if (!$file || !flock($file,LOCK_EX)) respond(fallback('cache_sin_acceso'));
 
-    $version=hash_hmac('sha256','SkyLuxeLive-v5',$key);
+    $version=hash_hmac('sha256','SkyLuxeLive-v6',$key);
     $cache = json_decode(stream_get_contents($file),true) ?: [];
     if (($cache['version'] ?? '')===$version && ($cache['until'] ?? 0)>time() && isset($cache['result']['status'])) respond($cache['result']);
     $result = fallback('respuesta_invalida');
