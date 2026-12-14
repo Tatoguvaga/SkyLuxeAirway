@@ -46,17 +46,16 @@ function sendLink(array $u,string $purpose):void{
   error_log('SkyLuxe: correo de cuenta no aceptado por el servidor');
 }
 try{
- $file=dirname(__DIR__).'/private/config.php';
- if(!is_file($file))reply(['enabled'=>false]);
- $cfg=require $file;
- if(empty($cfg['enabled'])||in_array('CAMBIAR',$cfg,true))reply(['enabled'=>false]);
+ require_once dirname(__DIR__).'/private/connections.php';
+ try { $cfg=skyConfig(); }
+ catch(SkyConfigError $err) { reply(['enabled'=>false,'reason'=>$err->getMessage()]); }
+ if(!skyAccountsReady($cfg))reply(['enabled'=>false,'reason'=>empty($cfg['enabled'])?'cuentas_desactivadas':'config_incompleta']);
  if(($_SERVER['HTTPS']??'')!=='on'&&!in_array($_SERVER['REMOTE_ADDR'],['127.0.0.1','::1'],true))fail('Utiliza HTTPS.',403);
  session_name('SKYLUXEID');
  session_start(['use_strict_mode'=>1,'use_only_cookies'=>1,'cookie_secure'=>true,'cookie_httponly'=>true,'cookie_samesite'=>'Lax','cookie_path'=>'/']);
  if(($_SESSION['last']??0)<time()-3600)rotateSession();
  $_SESSION['last']=time();
- $db=new PDO($cfg['dsn'],$cfg['user'],$cfg['password'],[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_EMULATE_PREPARES=>false,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);
- $db->exec("SET time_zone='+00:00'");
+ $db=skyDatabase($cfg);
  $me=null;
  if(isset($_SESSION['id'])){
   $me=query('SELECT id,nickname,email,verified_at,created_at FROM pilots WHERE id=? AND version=?',[$_SESSION['id'],$_SESSION['version']])->fetch();

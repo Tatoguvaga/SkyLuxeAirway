@@ -8,9 +8,10 @@ http_response_code(404);
 $id=$_GET['id']??'';
 if(!is_string($id)||!preg_match('/^[a-f0-9]{32}$/D',$id))exit;
 try{
- $cfg=require dirname(__DIR__).'/private/config.php';
- if(empty($cfg['enabled']))exit;
- $db=new PDO($cfg['dsn'],$cfg['user'],$cfg['password'],[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_EMULATE_PREPARES=>false]);
+ require_once dirname(__DIR__).'/private/connections.php';
+ $cfg=skyConfig();
+ if(!skyAccountsReady($cfg))exit;
+ $db=skyDatabase($cfg);
  $st=$db->prepare('SELECT mime,OCTET_LENGTH(bytes) AS total FROM academy_files WHERE file_id=?');
  $st->execute([$id]);$row=$st->fetch(PDO::FETCH_ASSOC);
  if(!$row||!in_array($row['mime'],['image/png','image/jpeg','application/pdf','video/mp4','video/webm'],true))exit;

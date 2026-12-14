@@ -35,28 +35,24 @@ function youtube(string $resource, array $params, string $key): array {
         };
         throw new LiveFailure($code);
     }
-    return json_decode($raw,true,512,JSON_THROW_ON_ERROR)['items'] ?? [];
+    $payload=json_decode($raw,true,512,JSON_THROW_ON_ERROR);
+    if (!isset($payload['items']) || !is_array($payload['items'])) throw new LiveFailure('respuesta_invalida');
+    return $payload['items'];
 }
 try {
     $dir = dirname(__DIR__).'/private/';
-    $key = trim((string)getenv('YOUTUBE_API_KEY'));
-    if ($key==='') {
-        if (!is_file($dir.'config.php')) respond(fallback('config_ausente'));
-        if (!is_readable($dir.'config.php')) respond(fallback('config_sin_acceso'));
-        $config = require $dir.'config.php';
-        if (!is_array($config)) respond(fallback('config_formato'));
-        $key = trim((string)($config['youtube_api_key'] ?? ''));
-    }
-    if ($key==='') respond(fallback('clave_ausente'));
-    if (preg_match('/[[:space:]]/', $key)) respond(fallback('clave_invalida'));
+    if (!is_file($dir.'connections.php')) respond(fallback('conexion_privada_ausente'));
+    require_once $dir.'connections.php';
+    try { $key=skyYoutubeKey(); }
+    catch (SkyConfigError $e) { respond(fallback($e->getMessage())); }
     if (!function_exists('curl_init')) respond(fallback('curl_ausente'));
     $file = fopen($dir.'skyluxe-youtube-cache.json','c+');
     if (!$file || !flock($file,LOCK_EX)) respond(fallback('cache_sin_acceso'));
-    clearstatcache();
-    $version=hash_hmac('sha256','SkyLuxeLive-v2',$key);
+
+    $version=hash_hmac('sha256','SkyLuxeLive-v3',$key);
     $cache = json_decode(stream_get_contents($file),true) ?: [];
     if (($cache['version'] ?? '')===$version && ($cache['until'] ?? 0)>time() && isset($cache['result']['status'])) respond($cache['result']);
-    $result = ['status'=>'link'];
+    $result = fallback('respuesta_invalida');
     try {
         $channels = youtube('channels',['part'=>'contentDetails','forHandle'=>'@SkyLuxeFlightSimulator'],$key);
         $uploads = $channels[0]['contentDetails']['relatedPlaylists']['uploads'] ?? '';

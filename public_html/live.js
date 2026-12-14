@@ -9,6 +9,11 @@
   node.referrerPolicy='strict-origin-when-cross-origin';
   return node;
  }
+ function statusTitle(root,live){
+  const status=root.querySelector('p');
+  status.textContent=live?'EN DIRECTO · '+live.title:'Consulta las emisiones públicas más recientes del canal.';
+  status.classList.toggle('onAir',!!live);
+ }
  function render(root,data){
   if(data.status!=='ok'){
    root.querySelector('p').textContent='Consulta el estado de la emisión en YouTube.';
@@ -19,13 +24,12 @@
    return;
   }
   const live=valid(data.live)?data.live:null;
+  statusTitle(root,live);
   const signature=JSON.stringify([live?.id,live?.embed,live?.chat,data.next,data.past]);
   if(root.dataset.state===signature)return;
   root.dataset.state=signature;
-  const status=root.querySelector('p'),area=root.querySelector('.broadcast');
+  const area=root.querySelector('.broadcast');
   area.replaceChildren();
-  status.textContent=live?'EN DIRECTO · '+live.title:'Consulta las emisiones públicas más recientes del canal.';
-  status.classList.toggle('onAir',!!live);
   if(live){
    if(live.embed){
     area.append(frame('https://www.youtube.com/embed/'+live.id,'Vuelo en directo'));
