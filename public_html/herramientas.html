@@ -15,7 +15,18 @@ h2{font-size:clamp(1.65rem,2.3vw,2.35rem);letter-spacing:-.04em;margin:0 0 22px}
 dialog{background:#101b2c;color:white;border:1px solid #ffffff30;border-radius:18px;width:min(92%,590px);padding:28px;max-height:88dvh}dialog::backdrop{background:#030911ce;backdrop-filter:blur(6px)}dialog h2{margin:15px 0}dialog h3{margin-top:24px}#close{font-size:1.8rem;line-height:1}#content button{margin:4px 4px 4px 0}input{accent-color:#ffc674;width:100%}output{color:#ffcc78;font-size:1.25rem;font-weight:bold}#answer{margin:15px 0}body:has(dialog[open]){overflow:hidden}
 @media(max-width:1080px){#toggle{display:block}header{height:66px}.live{margin-left:auto}nav{display:none;position:absolute;z-index:4;top:66px;background:#101b2c;left:0;right:0;padding:16px 6%;gap:0;flex-direction:column;align-items:start}nav.open{display:flex}nav button,nav a{padding:12px 0}.tiles{grid-template-columns:1fr 1fr}.tile{aspect-ratio:1.35}.hero{background-position:45% center}}
 @media(max-width:620px){.hero{align-items:end;padding-bottom:38px;height:515px;background:linear-gradient(0deg,#080e18 3%,#080e18e8 37%,transparent 70%),url(assets/sky.webp) 72% top/auto 330px no-repeat}.brand{font-size:1.05rem}.brand svg{width:34px;margin-right:4px}.live{padding:6px 10px;font-size:.85rem}h1{font-size:clamp(3.2rem,14vw,5rem)}.hero p{margin:12px 0 20px;font-size:1rem}.btn{padding:11px 13px;font-size:.91rem}.actions{gap:8px}.tiles{gap:10px}.tile{padding:13px;aspect-ratio:.86}.tile small{display:none}.tile strong{font-size:1.02rem}.tile svg{width:23px}#faq{margin:45px auto}summary{font-size:.96rem}.wrap{width:91%}dialog{padding:20px}}
-</style><link rel="stylesheet" href="tools.css?v=19"><link rel="stylesheet" href="account.css"></head>
+</style><link rel="stylesheet" href="tools.css?v=19"><link rel="stylesheet" href="account.css"><style>
+#desk [hidden]{display:none!important}
+#desk fieldset{align-content:start}
+#desk input{min-width:0;width:100%}
+#desk details summary{padding:10px 0;color:#ffcb78;font-size:.92rem}
+#desk .layers{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
+#desk .layers label,#desk .layers a,#desk .resources a{color:#86e6df;font-size:.88rem;text-transform:none;letter-spacing:0}
+#desk .layers input{width:auto;vertical-align:middle;accent-color:#ffc04a}
+#desk .resources{line-height:1.75;overflow-wrap:anywhere}
+#desk .leaflet-popup-content{color:#102740}
+#desk .fuel{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+</style></head>
 <body id="inicio">
 <header class="wrap"><a class="brand" href="index.html#inicio"><svg viewBox="0 0 64 42"><path d="M1 15h28L61 1 36 23H14zm13 11h20l-7 6H21zm15 9L62 8 38 41z"/></svg><span>SKYLUXE<small style="display:block;font: bold .68rem Arial;letter-spacing:4px;color:#ffca75">AIRWAY</small></span></a>
 <nav id="links"><a href="index.html#inicio">Inicio</a><a href="juegos.html">Juegos</a><a href="academia.html">Aprendizaje</a><a href="herramientas.html?v=22">Herramientas de vuelo</a><a href="index.html#faq">Preguntas frecuentes</a></nav>
@@ -64,15 +75,22 @@ dialog{background:#101b2c;color:white;border:1px solid #ffffff30;border-radius:1
 @media(max-width:900px){#deck,.dfields{grid-template-columns:1fr}#dispatch summary svg{display:none}#desk #swap{justify-self:center;padding:4px 20px}#desk{padding:0 12px 14px}#desk button{padding:8px;font-size:.94rem}#dispatch summary{padding:14px;gap:6px}#dispatch summary b{font-size:1.1rem}#dispatch summary span{font-size:.88rem}.dalt{gap:5px;grid-template-columns:repeat(3,minmax(0,1fr));overflow-wrap:anywhere}}
 </style>
 <details class="wrap" id="dispatch"><summary><svg viewBox="0 0 70 50" fill="none" stroke="#ffcb78" stroke-width="2"><circle cx="8" cy="40" r="5"/><path d="M13 40Q52 42 29 24T50 9" stroke-dasharray="4 3"/><path fill="#ffcb78" d="M50 10L67 3 57 20 56 12Z"/></svg><div><b>Despacha tu vuelo</b><span>Compara rutas, elige un alterno y estima tu crucero.</span></div></summary>
-<div id="desk"><div class="dfields"><fieldset><legend>Origen</legend><label>País<select aria-label="País de origen" id="depCountry"></select></label><label>Ciudad<select aria-label="Ciudad de origen" id="depCity"></select></label><label>Aeropuerto<select aria-label="Aeropuerto de origen" id="dep"></select></label></fieldset><button id="swap" aria-label="Intercambiar origen y destino">⇄</button><fieldset><legend>Destino</legend><label>País<select aria-label="País de destino" id="arrCountry"></select></label><label>Ciudad<select aria-label="Ciudad de destino" id="arrCity"></select></label><label>Aeropuerto<select aria-label="Aeropuerto de destino" id="arr"></select></label></fieldset><fieldset><legend>Aeronave</legend><label>Buscar modelo<input type="search" placeholder="A320, DA62, H125…" id="airSearch"></label><label>Modelo<select id="plane"></select></label><small id="airCount" aria-live="polite"></small></fieldset></div>
+<div id="desk"><div class="dfields"><fieldset><legend>Origen</legend><label>Ciudad, OACI o IATA<input type="search" autocomplete="off" id="dep" placeholder="Medellín, SKRG o MDE" list="depList"></label><datalist id="depList"></datalist><small id="depHint" aria-live="polite"></small></fieldset><button id="swap" aria-label="Intercambiar origen y destino">⇄</button><fieldset><legend>Destino</legend><label>Ciudad, OACI o IATA<input type="search" autocomplete="off" id="arr" placeholder="Medellín, SKRG o MDE" list="arrList"></label><datalist id="arrList"></datalist><small id="arrHint" aria-live="polite"></small></fieldset><fieldset><legend>Aeronave</legend><label>Buscar modelo<input type="search" placeholder="A320, DA62, H125…" id="airSearch"></label><label>Modelo<select id="plane"></select></label><small id="airCount" aria-live="polite"></small></fieldset></div>
 <div class="flightRules">
 <label>Reglas de vuelo<select id="rules"><option value="IFR">IFR · Instrumental</option><option value="VFR">VFR · Visual (+500 ft)</option></select></label>
-<label>Tabla de crucero<select id="sector"><option value="auto">Automática</option><option value="std">General · 000° / 180°</option><option value="es">España · 090° / 270°</option></select></label>
-<label>Declinación magnética (°)<input id="variation" type="number" step="any" min="-180" max="180" placeholder="Opcional · Este + / Oeste −"></label>
-</div>
-<small>Automática usa la tabla española entre aeropuertos españoles y la general en los demás casos. Sin declinación se aproxima la derrota inicial de cada tramo con el norte verdadero. Se aplica la misma corrección a ambos tramos.</small>
+<label>Altitud de crucero<select id="sector"><option value="auto">Automático</option><option value="manual">Manual</option></select></label>
+<label id="customLevel" hidden>Crucero en pies<input id="manualFt" type="number" min="1" step="1" placeholder="Ej. 9500"></label></div>
+<details><summary>Declinación magnética · opcional</summary>
+<small>Es el ángulo entre el norte verdadero y el magnético. Para una trayectoria de 100° verdaderos con 3° este, se calculan 97° magnéticos. Usa + para este y − para oeste. En blanco se usa el norte verdadero como aproximación en ambos tramos.</small>
+<label>Grados<input id="variation" type="number" step="any" min="-180" max="180" placeholder="Ej. −2"></label></details>
+<small>Tabla española entre aeropuertos españoles y general en los demás casos. En manual introduce la altitud final, incluidos los 500 ft de VFR.</small>
+<div class="layers"><label><input id="terrain" type="checkbox"> Relieve</label><label><input id="fir" type="checkbox"> Espacios FIR · VATSIM</label><label><input id="rwy" type="checkbox"> Pistas</label></div>
+<details><summary>Aerovías y espacios adicionales · importar GeoJSON</summary><small>Selecciona líneas o polígonos WGS84 de tu simulador. Pulsa sobre la capa para ver nombre y límites disponibles.</small><input type="file" id="overlay" accept=".json,.geojson" aria-label="Capa GeoJSON"><small id="fileStatus"></small></details>
 <div id="plan">Cargando el despacho…</div>
-<p>Solo para simulación. Catálogo de 50 aeropuertos. Los alternos se ordenan por distancia desde el destino. Las rutas son geométricas y los perfiles de vuelo son estimaciones de juego por familia de aeronaves. Se limita el perfil VFR a 18 500 ft para el juego. La tabla puede variar por espacio aéreo. Prevalecen las instrucciones ATC y los niveles publicados. El mapa es geográfico, sin información aeronáutica. No se verifican terreno, mínimos, aerovías, pistas, combustible ni meteorología.</p></div></details>
+<details><summary>Inventario de combustible · simulador</summary>
+<div class="flightRules fuel"><label>A bordo (kg)<input type="number" step="any" min="0" id="fuel0"></label><label>Consumo (kg/h)<input type="number" step="any" min="0" id="fuel1"></label><label>Reserva (kg)<input type="number" step="any" min="0" id="fuel2"></label><label>Rodaje (kg)<input type="number" step="any" min="0" id="fuel3"></label></div>
+<small id="balance" aria-live="polite"></small></details>
+<p>Solo para simulación. Catálogo de 50 aeropuertos. Los alternos se ordenan por distancia desde el destino. Las rutas son geométricas y los perfiles de vuelo son estimaciones de juego por familia de aeronaves. Se limita el perfil VFR a 18 500 ft para el juego. La tabla puede variar por espacio aéreo. Prevalecen las instrucciones ATC y los niveles publicados. Las capas externas pueden estar incompletas. Verifica los mínimos de cada procedimiento en su carta y el nivel mínimo de cada aerovía en ENR. El relieve no verifica el margen sobre obstáculos. Sin comprobación de meteorología ni existencias reales.</p></div></details>
 <section class="wrap browse" aria-label="Buscar herramientas"><div class="searchbar"><input id="findTool" type="search" aria-label="Buscar herramienta" placeholder="Buscar por nombre, unidad o sigla…"><span id="total" aria-live="polite"></span></div><div id="groups"></div></section>
 <div class="wrap" id="catalog"><p class="empty">Cargando herramientas… Si tarda demasiado, <a href="herramientas.html?v=22-retry" onclick="this.href='herramientas.html?v=22-retry-'+Date.now()">volver a cargar</a>.</p><noscript>Activa JavaScript para usar las calculadoras.</noscript></div>
 </main>
@@ -83,4 +101,4 @@ dialog{background:#101b2c;color:white;border:1px solid #ffffff30;border-radius:1
 <div id="calc"><div id="fields"></div><div id="results" aria-live="polite"></div><button id="reset">Restablecer valores</button></div>
 <div id="learn" hidden></div><div id="practice" hidden></div>
 <small>Solo para simulación. No utilizar en vuelos reales.</small>
-</dialog><script src="tools.js?v=20"></script><script src="dispatch.js?v=22"></script><script src="account.js?v=games1"></script></body></html>
+</dialog><script src="tools.js?v=20"></script><script src="dispatch.js?v=23"></script><script src="account.js?v=games1"></script></body></html>
