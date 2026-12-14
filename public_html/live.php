@@ -14,16 +14,25 @@ function fallback(string $code): array {
 }
 final class LiveFailure extends RuntimeException {}
 function youtube(string $resource, array $params, string $key): array {
-    $ch = curl_init('https://www.googleapis.com/youtube/v3/'.$resource.'?'.http_build_query($params));
+    $ch = curl_init('https://youtube.googleapis.com/youtube/v3/'.$resource.'?'.http_build_query($params));
     curl_setopt_array($ch, [
         CURLOPT_HTTPHEADER => ['X-Goog-Api-Key: '.$key],
         CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 3, CURLOPT_TIMEOUT => 6
     ]);
     $raw = curl_exec($ch);
     if (!$raw) throw new LiveFailure('conexion');
-    if (curl_getinfo($ch,CURLINFO_HTTP_CODE)!==200) {
+    $http=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);
+    if ($http!==200) {
         $error=json_decode($raw,true)['error'] ?? [];
-        $reason=$error['details'][0]['reason'] ?? $error['errors'][0]['reason'] ?? '';
+        $reason=$error['errors'][0]['reason'] ?? '';
+        foreach (($error['details']??[]) as $detail) {
+            if (!empty($detail['reason'])) { $reason=$detail['reason']; break; }
+        }
+        // No devolver mensajes de Google, direcciones IP ni datos de la clave.
+        $message=strtolower((string)($error['message']??''));
+        if (str_contains($message,'requests from this ip') || str_contains($message,'ip address restriction')) {
+            $reason='API_KEY_IP_ADDRESS_BLOCKED';
+        }
         $code=match($reason){
             'API_KEY_IP_ADDRESS_BLOCKED','ipRefererBlocked'=>'ip_restringida',
             'API_KEY_HTTP_REFERRER_BLOCKED','API_KEY_SERVICE_BLOCKED'=>'restriccion_clave',
@@ -31,9 +40,16 @@ function youtube(string $resource, array $params, string $key): array {
             'SERVICE_DISABLED','accessNotConfigured'=>'api_deshabilitada',
             'quotaExceeded','dailyLimitExceeded','rateLimitExceeded'=>'cuota',
             'playlistNotFound'=>'lista_no_disponible',
-            default=>'youtube_'.$resource
+            'forbidden','PERMISSION_DENIED'=>'acceso_denegado',
+            'API_KEY_NOT_FOUND','API_KEY_EXPIRED','API_KEY_INVALID_FORMAT'=>'clave_invalida',
+            'API_KEY_UNRESTRICTED','API_KEY_HTTP_REFERRER_RESTRICTED'=>'restriccion_clave',
+            'invalidCriteria','invalidParameter','badRequest'=>'parametro_invalido',
+            'channelNotFound'=>'canal_no_encontrado',
+            'API_KEY_MISSING','UNAUTHENTICATED'=>'autenticacion',
+            'CONSUMER_INVALID','PROJECT_DELETED'=>'proyecto_invalido',
+            default=>'youtube_'.$resource.'_http_'.$http
         };
-        throw new LiveFailure($code);
+        throw new LiveFailure($code,$http);
     }
     $payload=json_decode($raw,true,512,JSON_THROW_ON_ERROR);
     if (!isset($payload['items']) || !is_array($payload['items'])) throw new LiveFailure('respuesta_invalida');
@@ -49,7 +65,7 @@ try {
     $file = fopen($dir.'skyluxe-youtube-cache.json','c+');
     if (!$file || !flock($file,LOCK_EX)) respond(fallback('cache_sin_acceso'));
 
-    $version=hash_hmac('sha256','SkyLuxeLive-v3',$key);
+    $version=hash_hmac('sha256','SkyLuxeLive-v4',$key);
     $cache = json_decode(stream_get_contents($file),true) ?: [];
     if (($cache['version'] ?? '')===$version && ($cache['until'] ?? 0)>time() && isset($cache['result']['status'])) respond($cache['result']);
     $result = fallback('respuesta_invalida');
@@ -74,7 +90,7 @@ try {
         $out['past']=array_slice($out['past'],0,4);
         $out['next']=array_slice($out['next'],0,3);
         $result=$out;
-    } catch (LiveFailure $e) { $result=fallback($e->getMessage()); }
+    } catch (LiveFailure $e) { $result=fallback($e->getMessage()); if ($e->getCode()) $result["http"]=$e->getCode(); }
     catch (Throwable $e) { $result=fallback('respuesta_invalida'); }
     rewind($file);
     ftruncate($file,0);
