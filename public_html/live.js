@@ -10,9 +10,16 @@
   return node;
  }
  function render(root,data){
-  if(data.status!=='ok')return;
+  if(data.status!=='ok'){
+   root.querySelector('p').textContent='Consulta el estado de la emisión en YouTube.';
+   root.querySelector('p').classList.remove('onAir');
+   root.querySelector('.broadcast').replaceChildren();
+   root.querySelector('.watch').href=base+'/live';
+   delete root.dataset.state;
+   return;
+  }
   const live=valid(data.live)?data.live:null;
-  const signature=JSON.stringify(data);
+  const signature=JSON.stringify([live?.id,live?.embed,live?.chat,data.next,data.past]);
   if(root.dataset.state===signature)return;
   root.dataset.state=signature;
   const status=root.querySelector('p'),area=root.querySelector('.broadcast');
@@ -66,7 +73,7 @@
     const response=await fetch('live.php',{signal:session.signal,cache:'no-store'});
     const data=await response.json();
     if(!session.signal.aborted&&modal.open)render(root,data);
-   }catch{/* Static hosting and offline mode retain the direct links. */}
+   }catch{if(!session.signal.aborted&&modal.open)render(root,{status:'link'})}
    if(!session.signal.aborted&&modal.open)timer=setTimeout(refresh,60000);
   }
   refresh();

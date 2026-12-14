@@ -58,3 +58,16 @@ Para añadir vídeos propios, abre el editor con una cuenta de administrador ver
 Publica juntos public_html/index.html, public_html/live.js y public_html/live.php. Sin API funcionan los enlaces a @SkyLuxeFlightSimulator. Para activar la consulta de emisiones públicas, habilita YouTube Data API v3 en Google Cloud y restringe una clave a esa API. Configura YOUTUBE_API_KEY en el servidor o añade `'youtube_api_key'=>'TU_CLAVE',` al array de private/config.php solo en el alojamiento. No uses la clave de emisión de OBS. No subas secretos al repositorio.
 
 Requiere PHP 8, cURL y escritura en private para skyluxe-youtube-cache.json. Excluye live.php de cachés públicas. La respuesta JSON incluye status ok si se pudo consultar el canal o link si solo hay enlaces. La ventana consulta cada minuto las 50 publicaciones más recientes de la lista de subidas. Puede haber retrasos u omisiones. Los enlaces al canal permanecen disponibles. El chat requiere HTTPS y que YouTube permita insertarlo. Comprueba con un vuelo público que el vídeo permite inserción y que cerrar la ventana detiene el reproductor.
+
+### Diagnóstico de Directos en Hostinger
+
+Abre /live.php después de actualizar. El valor ok de status indica que YouTube respondió, incluso si live es null. Con status link, consulta reason.
+
+- config_ausente, config_sin_acceso o config_formato indican un problema al leer private/config.php. Debe devolver un array PHP.
+- clave_ausente o clave_invalida indican que se debe revisar youtube_api_key o YOUTUBE_API_KEY.
+- ip_restringida indica que Google rechazó la IP de salida. Comprueba con Hostinger qué IP utiliza PHP para comunicarse con Google.
+- restriccion_clave o api_deshabilitada indican que se debe revisar YouTube Data API v3 en el proyecto de Google Cloud.
+- cache_sin_acceso o curl_ausente indican que se debe revisar el acceso a la caché privada o la extensión cURL de PHP.
+- conexion, cuota, canal_no_encontrado, lista_no_disponible y youtube_* identifican fallos al consultar el canal. No publiques registros que contengan credenciales.
+
+La plantilla config.example.php no sustituye al config.php de producción. Actualizar la web no requiere borrar archivos de configuración ni volver a importar una base ya instalada. Los archivos de prueba de IP y diagnóstico inicial se pueden retirar tras verificar la instalación.

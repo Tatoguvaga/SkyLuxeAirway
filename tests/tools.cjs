@@ -40,8 +40,8 @@ for(const legacy of ['',load('flight.js')]){
  assert.equal(cards.catalog.innerHTML.match(/data-open=/g).length,18);
 }
 const elements={};
-const doc={querySelectorAll:()=>[],getElementById:id=>elements[id]??={value:'',replaceChildren(...opts){this.opts=opts}}};
-const dispatchTest=load('dispatch.js').replace('let second=false,index=0;',`
+const doc={querySelectorAll:()=>[],getElementById:id=>elements[id]??={value:'',dataset:{},addEventListener(){},querySelector(){return {...this}},insertAdjacentHTML(){},replaceChildren(...opts){this.opts=opts}}};
+const dispatchTest=load('dispatch.js').replace("let index=0,chosenAlt='';",`
 for(const [track,std,es] of [[0,true,false],[89.99,true,false],[90,true,true],[179.99,true,true],[180,false,true],[269.99,false,true],[270,false,false],[359.99,false,false]]){
  for(const spanish of [false,true]){
   const odd=spanish?es:std;
@@ -56,34 +56,35 @@ assert.equal(bearing([0,0,0,0],[0,0,0,-1]),270);
 for(const a of names)for(const b of names){
  if(a===b)continue;
  const data=create(a,b);
- assert(data.direct>0&&data.other>data.direct);
- assert.equal(data.alts.length,3);
+ assert(data.d>0&&Math.abs(data.d-distance(a,b))<0.01);
+ assert(data.alts.length<=3);
+ assert(data.alts.every(x=>x.d<=150&&x.d===distance(b,x.n)));
  assert(data.alts.every(({n,d},i)=>n!==a&&n!==b&&(!i||d>=data.alts[i-1].d)));
- assert(!/NaN|undefined|Infinity/.test(chart(data,data.alts[0].n,true)));
+ assert(!/NaN|undefined|Infinity/.test(chart(data,data.alts[0]?.n)));
 }
-let second=false,index=0;`);
+let index=0,chosenAlt='';`);
 vm.runInNewContext(load('tools.js')+';'+dispatchTest,{...mock,document:doc,Option:function(name,value){this.value=value}});
 assert(elements.plan.innerHTML.includes('LEBL → LEMD'));
 elements.swap.onclick();
 assert(elements.plan.innerHTML.includes('LEMD → LEBL'));
 elements.plane.value='Diamond DA62';
 elements.plane.onchange();
-assert(elements.plan.innerHTML.includes('160 kt'));
+assert(elements.ofp.innerHTML.includes('160 kt'));
 elements.arr.value=elements.dep.value;
-elements.arr.onchange();
+elements.arr.oninput();
 assert(elements.plan.textContent.includes('distinto'));
 console.log('OK: 2450 airport pairs, aircraft, swap and invalid destination');
-elements.depCountry.value='Colombia';
-elements.depCountry.onchange();
-elements.depCity.value='Medellín';
-elements.depCity.onchange();
-assert.equal(elements.dep.opts.length,2);
-elements.dep.value=elements.dep.opts[1].value;
-elements.swap.onclick();
-assert.equal(elements.arrCountry.value,'Colombia');
-assert.equal(elements.arrCity.value,'Medellín');
-assert(elements.arr.value.startsWith('SKRG'));
-console.log(elements.airCount.textContent,elements.depCountry.opts.length,'países');
+elements.dep.value='MDE';
+elements.dep.oninput();
+elements.arr.value='Bogota';
+elements.arr.oninput();
+assert(elements.plan.innerHTML.includes('SKRG → SKBO'));
+elements.routeMode.value='manual';
+elements.routeMode.onchange();
+assert(elements.choices.innerHTML.includes('data-pick'));
+elements.choices.onclick({target:{closest:()=>({dataset:{pick:0}})}});
+assert(elements.fixList.innerHTML.includes('Quitar'));
+assert(elements.ofp.innerHTML.includes('Registro de navegación'));
 elements.airSearch.value='da 62';
 elements.airSearch.oninput();
 assert.equal(elements.plane.value,'Diamond DA62');

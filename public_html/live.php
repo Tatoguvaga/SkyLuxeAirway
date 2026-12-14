@@ -1,12 +1,18 @@
 <?php
 declare(strict_types=1);
 ini_set('display_errors','0');
+ob_start();
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 function respond(array $data): void {
+    ob_clean();
     echo json_encode($data, JSON_INVALID_UTF8_SUBSTITUTE);
     exit;
 }
+function fallback(string $code): array {
+    return ['status'=>'link','reason'=>$code];
+}
+final class LiveFailure extends RuntimeException {}
 function youtube(string $resource, array $params, string $key): array {
     $ch = curl_init('https://www.googleapis.com/youtube/v3/'.$resource.'?'.http_build_query($params));
     curl_setopt_array($ch, [
@@ -14,26 +20,47 @@ function youtube(string $resource, array $params, string $key): array {
         CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 3, CURLOPT_TIMEOUT => 6
     ]);
     $raw = curl_exec($ch);
-    if (!$raw || curl_getinfo($ch,CURLINFO_HTTP_CODE)!==200) throw new RuntimeException();
+    if (!$raw) throw new LiveFailure('conexion');
+    if (curl_getinfo($ch,CURLINFO_HTTP_CODE)!==200) {
+        $error=json_decode($raw,true)['error'] ?? [];
+        $reason=$error['details'][0]['reason'] ?? $error['errors'][0]['reason'] ?? '';
+        $code=match($reason){
+            'API_KEY_IP_ADDRESS_BLOCKED','ipRefererBlocked'=>'ip_restringida',
+            'API_KEY_HTTP_REFERRER_BLOCKED','API_KEY_SERVICE_BLOCKED'=>'restriccion_clave',
+            'API_KEY_INVALID','keyInvalid'=>'clave_invalida',
+            'SERVICE_DISABLED','accessNotConfigured'=>'api_deshabilitada',
+            'quotaExceeded','dailyLimitExceeded','rateLimitExceeded'=>'cuota',
+            'playlistNotFound'=>'lista_no_disponible',
+            default=>'youtube_'.$resource
+        };
+        throw new LiveFailure($code);
+    }
     return json_decode($raw,true,512,JSON_THROW_ON_ERROR)['items'] ?? [];
 }
 try {
     $dir = dirname(__DIR__).'/private/';
-    $key = getenv('YOUTUBE_API_KEY') ?: '';
-    if (!$key && is_file($dir.'config.php')) {
+    $key = trim((string)getenv('YOUTUBE_API_KEY'));
+    if ($key==='') {
+        if (!is_file($dir.'config.php')) respond(fallback('config_ausente'));
+        if (!is_readable($dir.'config.php')) respond(fallback('config_sin_acceso'));
         $config = require $dir.'config.php';
-        $key = $config['youtube_api_key'] ?? '';
+        if (!is_array($config)) respond(fallback('config_formato'));
+        $key = trim((string)($config['youtube_api_key'] ?? ''));
     }
-    if (!$key || !function_exists('curl_init')) respond(['status'=>'link']);
+    if ($key==='') respond(fallback('clave_ausente'));
+    if (preg_match('/[[:space:]]/', $key)) respond(fallback('clave_invalida'));
+    if (!function_exists('curl_init')) respond(fallback('curl_ausente'));
     $file = fopen($dir.'skyluxe-youtube-cache.json','c+');
-    if (!$file || !flock($file,LOCK_EX)) respond(['status'=>'link']);
+    if (!$file || !flock($file,LOCK_EX)) respond(fallback('cache_sin_acceso'));
+    clearstatcache();
+    $version=hash_hmac('sha256','SkyLuxeLive-v2',$key);
     $cache = json_decode(stream_get_contents($file),true) ?: [];
-    if (($cache['until'] ?? 0)>time()) respond($cache['result']);
+    if (($cache['version'] ?? '')===$version && ($cache['until'] ?? 0)>time() && isset($cache['result']['status'])) respond($cache['result']);
     $result = ['status'=>'link'];
     try {
         $channels = youtube('channels',['part'=>'contentDetails','forHandle'=>'@SkyLuxeFlightSimulator'],$key);
         $uploads = $channels[0]['contentDetails']['relatedPlaylists']['uploads'] ?? '';
-        if (!$uploads) throw new RuntimeException();
+        if (!$uploads) throw new LiveFailure('canal_no_encontrado');
         $items = youtube('playlistItems',['part'=>'contentDetails','playlistId'=>$uploads,'maxResults'=>50],$key);
         $ids = array_column(array_column($items,'contentDetails'),'videoId');
         $videos = $ids ? youtube('videos',['part'=>'snippet,liveStreamingDetails,status','id'=>implode(',',$ids)],$key) : [];
@@ -51,10 +78,11 @@ try {
         $out['past']=array_slice($out['past'],0,4);
         $out['next']=array_slice($out['next'],0,3);
         $result=$out;
-    } catch (Throwable $e) { /* Keep channel links available during API outages. */ }
+    } catch (LiveFailure $e) { $result=fallback($e->getMessage()); }
+    catch (Throwable $e) { $result=fallback('respuesta_invalida'); }
     rewind($file);
     ftruncate($file,0);
-    fwrite($file,json_encode(['until'=>time()+60,'result'=>$result]));
+    fwrite($file,json_encode(['version'=>$version,'until'=>time()+60,'result'=>$result]));
     fclose($file);
     respond($result);
-} catch (Throwable $e) { respond(['status'=>'link']); }
+} catch (Throwable $e) { respond(fallback('error_php')); }
