@@ -78,23 +78,101 @@ function filterPlanes(){
 }
 filterPlanes();
 search.oninput=()=>{const old=plane.value;filterPlanes();if(old!==plane.value)inputs.forEach(i=>i.value='');render()};
-const point=n=>airports[names.indexOf(n)],code=n=>n.slice(0,4);
+const extra=new Map();
+const point=n=>extra.get(n)||airports[names.indexOf(n)],code=n=>n.slice(0,4);
 const nm=d=>d.toFixed(1).replace('.',',')+' NM';
-function create(a,b){
- const direct=distance(a,b);
- const candidates=names.filter(n=>n!==a&&n!==b).map(n=>({n,d:distance(b,n),leg:distance(a,n)})).sort((x,y)=>x.d-y.d);
- const via=candidates.filter(x=>Math.min(x.d,x.leg)>.18*direct&&x.d+x.leg<direct*1.35&&x.d+x.leg>direct*1.005).sort((x,y)=>Math.abs(x.leg-x.d)-Math.abs(y.leg-y.d))[0];
- const [,,lat,lon]=point(a),[,,y,x]=point(b);
- const c=Math.cos((lat+y)*Math.PI/360);
- const mid=[null,null,(lat+y)/2+(x-lon)*c*.12,(lon+x)/2-(y-lat)*.12/c];
- function arc([,,u,v]){
-  const r=Math.PI/180;
-  return 2*6371.0088/1.852*Math.asin(Math.sqrt(Math.sin((mid[2]-u)*r/2)**2+Math.cos(u*r)*Math.cos(mid[2]*r)*Math.sin((mid[3]-v)*r/2)**2))
- }
- return {a,b,direct,alts:candidates.slice(0,3),via:via?point(via.n):mid,other:via?via.d+via.leg:arc(point(a))+arc(point(b)),c}
+const mode=el('routeMode'),manual=[],catalog={},pending=new Set();
+const validName=s=>/^[A-Z0-9_-]{1,12}$/.test(s);
+function miles([,,a,b],[,,x,y]){
+ const r=Math.PI/180;
+ const h=Math.sin((x-a)*r/2)**2+Math.cos(a*r)*Math.cos(x*r)*Math.sin((y-b)*r/2)**2;
+ return 2*6371.0088/1.852*Math.asin(Math.sqrt(Math.min(1,h)));
 }
-function chart({a,b,via,c},alt,second){
- const pts=[point(a),point(b),via,point(alt)].map(([id,,y,x])=>[x*c,-y,id||'P1']);
+function parseCatalog(csv,ifr){
+ const lines=csv.split(/\r?\n/),keys=lines.shift().replaceAll('"','').split(',');
+ const col=k=>keys.indexOf(k),id=col('ident'),type=col('type'),lat=col('latitude_deg'),lon=col('longitude_deg');
+ const out=[];
+ for(const line of lines){
+  const row=(line.match(/("(?:[^"]|"")*"|[^,]+|(?<=,)(?=,))/g)||[]).map(v=>v.replaceAll('"',''));
+  if(!validName(row[id]||'')||!(ifr?/^(VOR|NDB)/:/^(small|medium|large)_airport$/).test(row[type]))continue;
+  const x=parseFloat(row[lat]),y=parseFloat(row[lon]);
+  if(!ifr&&Math.abs(x)<85&&Math.abs(y)<=180&&/^[A-Z]{4}$/.test(row[id])&&/^(medium|large)_airport$/.test(row[type])&&row[keys.indexOf('scheduled_service')]==='yes'&&!airports.some(p=>p[0]===row[id])){
+   const city=(row[keys.indexOf('municipality')]||'Aeropuerto').replace(/[^\p{L}\p{M} .'-]/gu,'').slice(0,40);
+   extra.set(row[id],[row[id],city,x,y]);
+  }
+  if(Math.abs(x)<85&&Math.abs(y)<=180)out.push([row[id],ifr?row[type]:'Aeródromo',x,y]);
+ }
+ return out;
+}
+function requestPoints(key){
+ if(!el('dispatch').open||key==='IFR'&&mode.value==='manual'||catalog[key]||pending.has(key))return;
+ pending.add(key);
+ const url='https://davidmegginson.github.io/ourairports-data/'+(key==='IFR'?'navaids':'airports')+'.csv';
+ source(url).then(csv=>{catalog[key]=parseCatalog(csv,key==='IFR')}).catch(()=>catalog[key]=[]).finally(()=>{
+  pending.delete(key);cache.delete(url);
+  if(key==='VFR'||rules.value===key&&mode.value==='auto')render();
+ });
+}
+function automatic(a,b,d){
+ const ifr=rules.value==='IFR',steps=Math.min(10,Math.max(1,Math.ceil(d/(ifr?105:35))-1));
+ const points=[],arc=arcPoints(a,b),pool=catalog[rules.value]||[];
+ const radius=Math.min(ifr?40:12,d/(steps+1)*.39);
+ for(let i=1;i<=steps;i++){
+  const target=[(ifr?'SIM':'VIS')+i,'Punto virtual',...arc[Math.round(i*64/(steps+1))]];
+  let best=target,limit=radius;
+  for(const p of pool){
+   if(Math.abs(p[2]-target[2])>radius/59||p[0]===a[0]||p[0]===b[0])continue;
+   const delta=miles(target,p);
+   if(delta<limit&&!points.some(q=>q[0]===p[0])){best=p;limit=delta}
+  }
+  points.push(best);
+ }
+ return points;
+}
+function create(a,b){
+ const direct=distance(a,b),start=point(a),end=point(b);
+ const candidates=names.filter(n=>n!==a&&n!==b).map(n=>({n,d:distance(b,n)})).sort((x,y)=>x.d-y.d);
+ for(const [n,p] of extra){
+  const d=miles(end,p);
+  if(d<=150)candidates.push({n,d});
+ }
+ candidates.sort((x,y)=>x.d-y.d);
+ const near=candidates.filter(x=>x.d<=150).slice(0,3);
+ const alts=near.length?near:candidates.slice(0,1);
+ const fixes=mode.value==='manual'?manual:automatic(start,end,direct);
+ const path=[start,...fixes,end];
+ return {a,b,alts,path,c:Math.cos((start[2]+end[2])*Math.PI/360),d:path.slice(1).reduce((sum,p,i)=>sum+miles(path[i],p),0)};
+}
+function editList(){
+ el('editor').hidden=mode.value!=='manual';
+ el('fixList').innerHTML=manual.map(([id,,x,y],i)=>'<div class="layers" style="align-items:center"><b>'+id+'</b><small>'+x.toFixed(5)+', '+y.toFixed(5)+'</small>'+['↑','↓','Quitar'].map((s,k)=>'<button type="button" data-i="'+i+'" data-action="'+k+'" aria-label="'+['Subir','Bajar','Quitar'][k]+' '+id+'" '+((!i&&!k||k===1&&i===manual.length-1)?'disabled':'')+'>'+s+'</button>').join('')+'</div>').join('');
+}
+el('fixList').onclick=e=>{
+ const btn=e.target.closest('button');if(!btn)return;
+ const i=+btn.dataset.i,k=+btn.dataset.action;
+ const [p]=manual.splice(i,1);
+ if(k!==2)manual.splice(i+(k?1:-1),0,p);
+ render();
+};
+el('appendFix').onclick=()=>{
+ const read=id=>{const s=el(id).value.trim().replace(',','.').replace('−','-');return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s)?Number(s):NaN};
+ const x=read('fixLat'),y=read('fixLon'),id=el('fixName').value.trim().toUpperCase(),err=el('fixError');
+ if(!validName(id)){err.textContent='Nombre de 1 a 12 letras A–Z, números, guion o guion bajo.';return}
+ if(!(Math.abs(x)<=85.0511&&Math.abs(y)<=180)){err.textContent='Revisa las coordenadas. El mapa admite latitud ±85,0511° y longitud ±180°.';return}
+ if(manual.some(p=>p[0]===id)||[dep,arr].some(f=>f.dataset.airport?.slice(0,4)===id)){err.textContent='Elige otro nombre para identificar este punto.';return}
+ manual.push([id,'Punto manual',x,y]);
+ for(const k of ['fixName','fixLat','fixLon'])el(k).value='';
+ err.textContent='';render();el('fixName').focus();
+};
+el('copyFix').onclick=()=>{
+ if(manual.length){el('fixError').textContent='Quita los puntos manuales antes de copiar la propuesta.';return}
+ const a=dep.dataset.airport,b=arr.dataset.airport;
+ if(a&&b&&a!==b){manual.push(...automatic(point(a),point(b),distance(a,b)));el('fixError').textContent='';render()}
+};
+mode.onchange=()=>{el('fixError').textContent='';render()};
+function chart({path,c},alt){
+ const pts=[...path,point(alt)].map(([id,,y,x])=>[x*c,-y,id]);
+ const last=path.length;
  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
  const center=z=>(Math.min(...z)+Math.max(...z))/2;
  const scale=Math.min(440/(Math.max(...xs)-Math.min(...xs)),196/(Math.max(...ys)-Math.min(...ys)));
@@ -108,9 +186,9 @@ function chart({a,b,via,c},alt,second){
    if(labels.every(([u,v])=>Math.abs(x+dx-u)>62||Math.abs(y+dy-v)>23)){tx=x+dx;ty=y+dy;break}
   }
   labels.push([tx,ty]);
-  return '<g fill="'+(i===3?'#85e7dc':i===2&&!second?'#a2b3c9':'#ffcb78')+'"><circle cx="'+x+'" cy="'+y+'" r="7" stroke="#071320" stroke-width="3"/><text x="'+tx+'" y="'+ty+'" text-anchor="middle" stroke="#071320" stroke-width="5" paint-order="stroke" font-family="monospace" font-size="21" font-weight="bold">'+pts[i][2]+'</text></g>'
+  return '<g fill="'+(i===last?'#85e7dc':'#ffcb78')+'"><circle cx="'+x+'" cy="'+y+'" r="7" stroke="#071320" stroke-width="3"/><text x="'+tx+'" y="'+ty+'" text-anchor="middle" stroke="#071320" stroke-width="5" paint-order="stroke" font-family="monospace" font-size="21" font-weight="bold">'+pts[i][2]+'</text></g>'
  }).join('');
- return '<svg viewBox="0 0 580 330" role="img" aria-label="Esquema de las rutas y el alterno elegido"><text x="16" y="24" fill="#aec4db">↑ N</text>'+route([0,1],!second)+route([0,2,1],second)+'<path d="M'+xy[1]+'L'+xy[3]+'" stroke="#85e7dc" stroke-width="3" stroke-dasharray="4 5"/>'+markers+'<text x="18" y="318" fill="#ffcb78" font-size="17">━ Ruta elegida</text><text x="196" y="318" fill="#85e7dc" font-size="17">┄ Alterno</text></svg>'
+ return '<svg viewBox="0 0 580 330" role="img" aria-label="Esquema de las rutas y el alterno elegido"><text x="16" y="24" fill="#aec4db">↑ N</text>'+route(path.map((_,i)=>i),true)+'<path d="M'+xy[last-1]+'L'+xy[last]+'" stroke="#85e7dc" stroke-width="3" stroke-dasharray="4 5"/>'+markers+'<text x="18" y="318" fill="#ffcb78" font-size="17">━ Ruta elegida</text><text x="196" y="318" fill="#85e7dc" font-size="17">┄ Alterno</text></svg>'
 }
 const rules=el('rules'),sector=el('sector'),variation=el('variation');
 function bearing([,,a,b],[,,x,y]){
@@ -124,11 +202,10 @@ function level(track,spanish,vfr,limit){
  if(k%2!==Number(odd))k--;
  return {odd,ft:k>=3?k*1000+offset:0}
 }
-function levels(a,b,via,limit){
+function levels(a,b,path,limit){
  const es=country(a)==='España'&&country(b)==='España';
  const vfr=rules.value==='VFR',mag=variation.value!=='';
  if(variation.validity?.badInput||Math.abs(Number(variation.value))>180)return 'Revisa la declinación (−180 a 180°).';
- const path=second?[point(a),via,point(b)]:[point(a),point(b)];
  return (vfr?'VFR · +500 ft':'IFR')+' · '+(es?'España':'General')+'<small>Impares '+(es?'090–269° · pares 270–089°':'000–179° · pares 180–359°')+'</small>'+path.slice(1).map((p,i)=>{
  const track=(bearing(path[i],p)-Number(variation.value)+360)%360;
  const {odd,ft}=level(track,es,vfr,limit);
@@ -165,7 +242,7 @@ function geography(data,alt){
   document.head.append(js);return
  }
  const L=window.L;
- const a=point(data.a),b=point(data.b),v=data.via,t=point(alt);
+ const a=point(data.a),b=point(data.b),t=point(alt);
  const xy=p=>p.slice(2);
  box.hidden=false;
  el('chart').hidden=true;
@@ -181,17 +258,20 @@ function geography(data,alt){
   box.hidden=true;el('chart').hidden=false;
   el('mapNote').textContent='Mapa sin conexión · vista esquemática'
  });
- const primary=arcPoints(a,b),optional=arcPoints(a,v).concat(arcPoints(v,b)),alternate=arcPoints(b,t);
- map.fitBounds(L.latLngBounds([...primary,...optional,...alternate]),{padding:[42,44],maxZoom:12});
+ if(mode.value==='manual')map.on('click',e=>{
+  el('fixLat').value=e.latlng.lat.toFixed(6);
+  el('fixLon').value=e.latlng.wrap().lng.toFixed(6);
+  el('fixName').focus();
+ });
+ const primary=data.path.slice(1).flatMap((p,i)=>arcPoints(data.path[i],p)),alternate=arcPoints(b,t);
+ map.fitBounds(L.latLngBounds([...primary,...alternate]),{padding:[42,44],maxZoom:12});
  const line=(path,color,dashArray,weight)=>L.polyline(path,{color,dashArray,weight,interactive:false}).addTo(map);
- line(second?primary:optional,'#535481','7 7',3);
- line(second?optional:primary,'#092344',null,7);
- line(second?optional:primary,'#ffb32b',null,4);
+ line(primary,'#092344',null,7);
+ line(primary,'#ffb32b',null,4);
  line(alternate,'#007669','7 5',4);
- const seen=new Set();
- for(const p of [a,b,t,v]){
-  const id=p[0]||'P1';if(seen.has(id))continue;seen.add(id);
-  L.circleMarker(xy(p),{radius:6,color:'#081828',weight:2,fillColor:p===t?'#48efd3':'#ffc04a',fillOpacity:1}).addTo(map).bindTooltip(id,{permanent:true,direction:p===a||p===t?'bottom':'top',className:'icaoTag',offset:[0,p===a||p===t?6:-6]}).bindPopup(p[1]||'Punto virtual');
+ for(const p of [...data.path,t]){
+  const id=p[0];
+  L.circleMarker(xy(p),{radius:6,color:'#081828',weight:2,fillColor:p===t?'#48efd3':'#ffc04a',fillOpacity:1}).addTo(map).bindTooltip(id,{permanent:true,direction:p===a||p===t?'bottom':'top',className:'icaoTag',offset:[0,p===a||p===t?6:-6]}).bindPopup(p[1]+' · '+p[2].toFixed(5)+', '+p[3].toFixed(5));
  }
 }
 let tripHours=null,overlay=null;
@@ -264,23 +344,33 @@ function layers(m,points){
   });
  }).catch(()=>note.textContent='Pistas sin conexión. Consulta la ficha de cada aeropuerto.');
 }
-let second=false,index=0;
+let index=0,chosenAlt='';
 function render(){
+ editList();
+ el('routeInfo').textContent='';
  if(map){map.remove();map=null}
  el('customLevel').hidden=sector.value!=='manual';
  const a=dep.dataset.airport,b=arr.dataset.airport;
  tripHours=null;fuel();
  if(!a||!b){plan.textContent='Selecciona origen y destino para ver el despacho.';return}
  if(a===b){plan.textContent='Elige un destino distinto del origen.';return}
- const data=create(a,b),{direct,alts,via,other}=data;
+ requestPoints('VFR');
+ if(rules.value==='IFR')requestPoints('IFR');
+ const data=create(a,b),{path,alts,d}=data;
+ index=Math.max(0,alts.findIndex(x=>x.n===chosenAlt));
+ const routeText=path.map(p=>p[0]).join(' → ');
+ el('routeInfo').textContent=mode.value==='manual'?'Los puntos se recorren de arriba abajo. Sin puntos, la ruta es directa.':
+ (pending.has(rules.value)?'Cargando referencias · trazado provisional. ':'')+
+ (rules.value==='IFR'?'IFR · radioayudas VOR/NDB de OurAirports. ':'VFR · aeródromos de OurAirports como referencias visuales. ')+
+ 'SIM y VIS indican puntos virtuales sin referencia cercana o sin datos. Ruta de simulación sin validación de aerovías ni procedimientos.';
+ if(path.some((p,i)=>i&&miles(path[i-1],p)<.001)){plan.textContent='Dos puntos consecutivos coinciden. Revisa las coordenadas.';return}
  const [speed,cap,gradient,range]=fleet[plane.value];
- const d=second?other:direct,mins=Math.round(d*60/speed);
+ const mins=Math.round(d*60/speed);
  const cruise=Math.min(cap,d*.8/gradient*1000);
- const pt=via[0]||'P1';
- const button=(key,i,active,title,subtitle)=>'<button data-'+key+'="'+i+'" aria-pressed="'+active+'">'+title+'<small>'+subtitle+'</small></button>';
- plan.innerHTML='<div id="deck"><div class="mapFrame"><div id="geo" hidden></div><div id="chart">'+chart(data,alts[index].n,second)+'</div><small id="mapNote"></small><small class="legend22">🟠 Elegida · 🟢 Alterno · ╌ Otra ruta</small></div><div><h3>Ruta al destino</h3><div class="droutes">'+button('route',0,!second,'Principal · directa',nm(direct))+button('route',1,second,'Opcional vía '+pt,nm(other))+'</div>'+
- (via[0]?'<small>Referencia opcional · '+via[1]+'</small>':'<small>P1 · Punto virtual de desvío ('+via[2].toFixed(3)+', '+via[3].toFixed(3)+')</small>')+
- '<h3>Posibles alternos desde '+code(b)+'</h3><div class="dalt">'+alts.map(({n,d},i)=>button('alt',i,index===i,code(n),point(n)[1]+'<br>'+nm(d))).join('')+'</div><div id="brief" aria-live="polite">'+code(a)+' → '+(second?pt+' → ':'')+code(b)+' · ALT '+code(alts[index].n)+'<br>'+nm(d)+' · '+Math.floor(mins/60)+' h '+String(mins%60).padStart(2,'0')+' min<br>'+(d+alts[index].d>range?'Fuera del alcance estimado con alterno. Cambia de avión o añade una escala.':levels(a,b,via,cruise))+'</div><small>Tiempo directo sobre la ruta elegida a '+speed+' kt de media, sin alterno. El perfil reserva un 20 % del trayecto para crucero y estima '+gradient+' NM por cada 1000 ft de subida y bajada combinadas.</small></div></div>';
+ const button=(key,i,active,title,subtitle)=>'<button data-airport="'+alts[i].n+'" data-'+key+'="'+i+'" aria-pressed="'+active+'">'+title+'<small>'+subtitle+'</small></button>';
+ plan.innerHTML='<div id="deck"><div class="mapFrame"><div id="geo" hidden></div><div id="chart">'+chart(data,alts[index].n)+'</div><small id="mapNote"></small><small class="legend22">━ Principal · ┄ Destino a alterno</small></div><div><h3>Ruta al destino · '+nm(d)+'</h3><div style="overflow-wrap:anywhere;color:#ffcb78">'+routeText+'</div>'+
+ (alts[0].d>150?'<small>Sin alternos del catálogo en 150 NM. El más próximo queda fuera del radio.</small>':'')+
+ '<h3>Posibles alternos desde '+code(b)+'</h3><small>'+(pending.has('VFR')?'Buscando aeropuertos cercanos…':extra.size?'Catálogo y OurAirports · comprueba pistas y condiciones.':'Solo catálogo local · cobertura limitada.')+'</small><div class="dalt">'+alts.map(({n,d},i)=>button('alt',i,index===i,code(n),point(n)[1]+'<br>'+nm(d))).join('')+'</div><div id="brief" aria-live="polite">'+code(b)+' → ALT '+code(alts[index].n)+'<br>'+nm(d)+' · '+Math.floor(mins/60)+' h '+String(mins%60).padStart(2,'0')+' min<br>'+(d+alts[index].d>range?'Fuera del alcance estimado con alterno. Cambia de avión o añade una escala.':levels(a,b,path,cruise))+'</div><small>Tiempo estimado sobre la ruta elegida a '+speed+' kt de media, sin alterno. El perfil reserva un 20 % del trayecto para crucero y estima '+gradient+' NM por cada 1000 ft de subida y bajada combinadas.</small></div></div>';
  tripHours=(d+alts[index].d)/speed;fuel();
  const frame=plan.querySelector('.mapFrame');
  frame.insertAdjacentHTML('beforeend','<small id="firNote"></small><small id="stripNote"></small><div class="resources"></div>');
@@ -290,14 +380,13 @@ function render(){
 }
 plan.onclick=e=>{
  const btn=e.target.closest('button');
- if(!btn||!btn.matches('[data-alt],[data-route]'))return;
- const key=btn.dataset.alt!==undefined?'alt':'route';
- if(key==='alt')index=Number(btn.dataset.alt);else second=btn.dataset.route==='1';
- render();plan.querySelector('[data-'+key+'][aria-pressed=true]').focus({preventScroll:true})
+ if(!btn||btn.dataset.alt===undefined)return;
+ chosenAlt=btn.dataset.airport;
+ render();plan.querySelector('[data-alt][aria-pressed=true]').focus({preventScroll:true})
 };
-function reset(){index=0;second=false;render()}
+function reset(){chosenAlt='';index=0;render()}
 plane.onchange=render;
-el('swap').onclick=()=>{const x=dep.value;dep.value=arr.value;arr.value=x;dep.oninput();arr.oninput()};
+el('swap').onclick=()=>{manual.reverse();const x=dep.value;dep.value=arr.value;arr.value=x;dep.oninput();arr.oninput()};
 el('manualFt').oninput=rules.onchange=sector.onchange=variation.oninput=render;
 el('dispatch').ontoggle=()=>{if(el('dispatch').open)render()};
 if(location.hash==='#dispatch')el('dispatch').open=true;

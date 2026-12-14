@@ -81,16 +81,29 @@ dialog{background:#101b2c;color:white;border:1px solid #ffffff30;border-radius:1
 <label>Altitud de crucero<select id="sector"><option value="auto">Automático</option><option value="manual">Manual</option></select></label>
 <label id="customLevel" hidden>Crucero en pies<input id="manualFt" type="number" min="1" step="1" placeholder="Ej. 9500"></label></div>
 <details><summary>Declinación magnética · opcional</summary>
-<small>Es el ángulo entre el norte verdadero y el magnético. Para una trayectoria de 100° verdaderos con 3° este, se calculan 97° magnéticos. Usa + para este y − para oeste. En blanco se usa el norte verdadero como aproximación en ambos tramos.</small>
+<small>Es el ángulo entre el norte verdadero y el magnético. Para una trayectoria de 100° verdaderos con 3° este, se calculan 97° magnéticos. Usa + para este y − para oeste. En blanco se usa el norte verdadero como aproximación en todos los tramos.</small>
 <label>Grados<input id="variation" type="number" step="any" min="-180" max="180" placeholder="Ej. −2"></label></details>
 <small>Tabla española entre aeropuertos españoles y general en los demás casos. En manual introduce la altitud final, incluidos los 500 ft de VFR.</small>
+<fieldset style="margin-top:16px"><legend>Ruta al destino</legend>
+<label>Planificación<select id="routeMode"><option value="auto">Automática</option><option value="manual">Manual · por coordenadas</option></select></label>
+<small id="routeInfo" aria-live="polite"></small>
+<div id="editor" hidden>
+<div class="flightRules fuel">
+<label>Nombre<input id="fixName" placeholder="PUNTO1" maxlength="12"></label>
+<label>Latitud<input id="fixLat" inputmode="decimal" placeholder="41.3500"></label>
+<label>Longitud<input id="fixLon" inputmode="decimal" placeholder="−1.2500"></label>
+</div>
+<small>Grados decimales. Sur y oeste en negativo. También puedes pulsar el mapa para rellenar las coordenadas.</small>
+<div class="layers"><button type="button" id="appendFix">+ Añadir punto</button><button type="button" id="copyFix">Copiar ruta automática</button></div>
+<small role="alert" id="fixError"></small>
+<div id="fixList"></div></div></fieldset>
 <div class="layers"><label><input id="terrain" type="checkbox"> Relieve</label><label><input id="fir" type="checkbox"> Espacios FIR · VATSIM</label><label><input id="rwy" type="checkbox"> Pistas</label></div>
 <details><summary>Aerovías y espacios adicionales · importar GeoJSON</summary><small>Selecciona líneas o polígonos WGS84 de tu simulador. Pulsa sobre la capa para ver nombre y límites disponibles.</small><input type="file" id="overlay" accept=".json,.geojson" aria-label="Capa GeoJSON"><small id="fileStatus"></small></details>
 <div id="plan">Cargando el despacho…</div>
 <details><summary>Inventario de combustible · simulador</summary>
 <div class="flightRules fuel"><label>A bordo (kg)<input type="number" step="any" min="0" id="fuel0"></label><label>Consumo (kg/h)<input type="number" step="any" min="0" id="fuel1"></label><label>Reserva (kg)<input type="number" step="any" min="0" id="fuel2"></label><label>Rodaje (kg)<input type="number" step="any" min="0" id="fuel3"></label></div>
 <small id="balance" aria-live="polite"></small></details>
-<p>Solo para simulación. Catálogo de 50 aeropuertos. Los alternos se ordenan por distancia desde el destino. Las rutas son geométricas y los perfiles de vuelo son estimaciones de juego por familia de aeronaves. Se limita el perfil VFR a 18 500 ft para el juego. La tabla puede variar por espacio aéreo. Prevalecen las instrucciones ATC y los niveles publicados. Las capas externas pueden estar incompletas. Verifica los mínimos de cada procedimiento en su carta y el nivel mínimo de cada aerovía en ENR. El relieve no verifica el margen sobre obstáculos. Sin comprobación de meteorología ni existencias reales.</p></div></details>
+<p>Solo para simulación. Catálogo de 50 aeropuertos. Los alternos se ordenan por distancia desde el destino. Las rutas son orientativas y los perfiles de vuelo son estimaciones de juego por familia de aeronaves. Se limita el perfil VFR a 18 500 ft para el juego. La tabla puede variar por espacio aéreo. Prevalecen las instrucciones ATC y los niveles publicados. Las capas externas pueden estar incompletas. Verifica los mínimos de cada procedimiento en su carta y el nivel mínimo de cada aerovía en ENR. El relieve no verifica el margen sobre obstáculos. Sin comprobación de meteorología ni existencias reales.</p></div></details>
 <section class="wrap browse" aria-label="Buscar herramientas"><div class="searchbar"><input id="findTool" type="search" aria-label="Buscar herramienta" placeholder="Buscar por nombre, unidad o sigla…"><span id="total" aria-live="polite"></span></div><div id="groups"></div></section>
 <div class="wrap" id="catalog"><p class="empty">Cargando herramientas… Si tarda demasiado, <a href="herramientas.html?v=22-retry" onclick="this.href='herramientas.html?v=22-retry-'+Date.now()">volver a cargar</a>.</p><noscript>Activa JavaScript para usar las calculadoras.</noscript></div>
 </main>
@@ -101,4 +114,4 @@ dialog{background:#101b2c;color:white;border:1px solid #ffffff30;border-radius:1
 <div id="calc"><div id="fields"></div><div id="results" aria-live="polite"></div><button id="reset">Restablecer valores</button></div>
 <div id="learn" hidden></div><div id="practice" hidden></div>
 <small>Solo para simulación. No utilizar en vuelos reales.</small>
-</dialog><script src="tools.js?v=20"></script><script src="dispatch.js?v=23"></script><script src="account.js?v=games1"></script></body></html>
+</dialog><script src="tools.js?v=20"></script><script src="dispatch.js?v=24"></script><script src="account.js?v=games1"></script></body></html>
