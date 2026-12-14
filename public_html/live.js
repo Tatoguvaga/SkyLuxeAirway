@@ -59,28 +59,51 @@
    }
   }
  }
- let timer,controller;
- function stop(){
-  clearTimeout(timer);controller?.abort();
-  modal.classList.remove('flightLive');
-  modal.querySelector('.broadcast')?.replaceChildren();
+ const badge=document.querySelector('header .live');
+ const label=badge.querySelector('span');
+ let latest=null,updated=0,busy=false;
+ function update(data){
+  const active=data.status==='ok'&&!!valid(data.live);
+  badge.classList.toggle('is-live',active);
+  const title=active?'EN DIRECTO':'Directos';
+  if(label.textContent!==title)label.textContent=title;
+  const root=modal?.open&&modal.querySelector('#skyLive');
+  if(root)render(root,data);
+ }
+ async function refresh(){
+  if(busy||document.hidden)return;
+  busy=true;
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),30000);
+  try{
+   const response=await fetch('live.php',{signal:controller.signal,cache:'no-store'});
+   if(!response.ok)throw Error();
+   const data=await response.json();
+   if(data.status==='ok'&&Array.isArray(data.next)&&Array.isArray(data.past)){
+    latest=data;
+    updated=Date.now();
+    update(data);
+    return;
+   }
+  }catch{/* La navegación y los enlaces a YouTube siguen disponibles. */}
+  finally{clearTimeout(timeout);busy=false}
+  latest=null;
+  update({status:'link'});
  }
  window.startSkyLive=()=>{
-  stop();
-  const root=modal.querySelector('#skyLive');
+  const root=modal?.querySelector('#skyLive');
   if(!root)return;
   modal.classList.add('flightLive');
-  const session=controller=new AbortController();
-  async function refresh(){
-   if(session.signal.aborted||!modal.open)return;
-   try{
-    const response=await fetch('live.php',{signal:session.signal,cache:'no-store'});
-    const data=await response.json();
-    if(!session.signal.aborted&&modal.open)render(root,data);
-   }catch{if(!session.signal.aborted&&modal.open)render(root,{status:'link'})}
-   if(!session.signal.aborted&&modal.open)timer=setTimeout(refresh,60000);
-  }
-  refresh();
+  if(latest)render(root,latest);
+  if(!latest||Date.now()-updated>=60000)refresh();
  };
- modal.addEventListener('close',stop);
+ modal?.addEventListener('close',()=>{
+  modal.classList.remove('flightLive');
+  modal.querySelector('.broadcast')?.replaceChildren();
+ });
+ document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden&&Date.now()-updated>=60000)refresh();
+ });
+ refresh();
+ setInterval(refresh,60000);
 })();
