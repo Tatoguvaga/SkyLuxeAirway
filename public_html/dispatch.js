@@ -242,23 +242,75 @@ function level(track,spanish,vfr,limit){
  if(k%2!==Number(odd))k--;
  return {odd,ft:k>=3?k*1000+offset:0}
 }
-function levels(a,b,path,limit){
- const es=country(a)==='España'&&country(b)==='España';
- const vfr=rules.value==='VFR',mag=variation.value!=='';
- if(variation.validity?.badInput||Math.abs(Number(variation.value))>180)return 'Revisa la declinación (−180 a 180°).';
- return (vfr?'VFR · +500 ft':'IFR')+' · '+(es?'España':'General')+'<small>Impares '+(es?'090–269° · pares 270–089°':'000–179° · pares 180–359°')+'</small>'+path.slice(1).map((p,i)=>{
- const track=(bearing(path[i],p)-Number(variation.value)+360)%360;
- const {odd,ft}=level(track,es,vfr,limit);
- const manual=sector.value==='manual',height=el('manualFt').valueAsNumber;
- const warnings=[];
- if(manual){
-  if(!Number.isSafeInteger(height)||height<=0)return 'Introduce un crucero válido en pies.';
-  if(height%2000!==(odd?1000:0)+(vfr?500:0))warnings.push('No coincide con la tabla');
-  if(height>Math.min(limit,vfr?18500:41000))warnings.push('Supera el perfil estimado');
- }
- return '<small>'+(path[i][0]||'P1')+' → '+(p[0]||'P1')+' · '+(Math.floor(track*10)/10).toFixed(1)+'° '+(mag?'magnéticos':'verdaderos (aprox.)')+' · '+(odd?'impar':'par')+'</small>'+(manual?height.toLocaleString('es-ES')+' ft · manual '+warnings.join(' · '):ft?ft.toLocaleString('es-ES')+' ft':'Sin nivel compatible');
- }).join('<br>')
+let current=null,lastRoute='',lastAlternate='';
+const escapeText=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const duration=min=>String(Math.floor(min/60)).padStart(2,'0')+':'+String(min%60).padStart(2,'0');
+function sheet(){
+ const box=el('ofp');
+ box.hidden=!current;
+ if(!current){box.innerHTML='';return}
+ const {a,b,path,alt,d,altMiles,cruise,speed,range,mins,routeText,data}=current;
+ const read=id=>escapeText(el(id).value.trim())||'—';
+ const stat=(label,value)=>'<div><small>'+label+'</small><b>'+value+'</b></div>';
+ const [stock,rate,reserve,taxi]=inputs.map(i=>i.valueAsNumber);
+ const validRate=rate>0&&Number.isFinite(rate);
+ const kg=n=>Number.isFinite(n)&&n>=0?Math.ceil(n)+' kg':'—';
+ const need=alt&&validRate&&reserve>=0&&taxi>=0?Math.ceil((d+altMiles)/speed*rate+reserve+taxi):NaN;
+ const etd=el('etd').value;
+ const utc=min=>{
+  if(!etd)return '—';
+  const [h,m]=etd.split(':').map(Number),t=h*60+m+min;
+  return duration(t%1440)+(t>=1440?' +'+Math.floor(t/1440)+' d':'');
+ };
+ const warnings=new Set();
+ if(mode.value==='auto'&&path.length===2)warnings.add('Ruta directa sin puntos intermedios.');
+ if(pending.size)warnings.add('Datos en carga. Revisa la ruta al terminar.');
+ if(!alt)warnings.add('Sin alterno en 150 NM. No se calcula el total de combustible.');
+ if(d+altMiles>range)warnings.add('La distancia supera el alcance estimado de la aeronave.');
+ if(!Number.isFinite(need)||!(stock>=0))warnings.add('Combustible pendiente de comprobar.');
+ else if(stock<need)warnings.add('Faltan '+kg(need-stock)+' de combustible.');
+ const vfr=rules.value==='VFR',es=country(a)==='España'&&country(b)==='España';
+ const mag=variation.value!=='',offset=Number(variation.value);
+ const bad=variation.validity?.badInput||Math.abs(offset)>180;
+ if(bad)warnings.add('Revisa la declinación magnética.');
+ let cumulative=0;
+ const levels=new Set();
+ const rows=[...path,...(alt?[point(alt)]:[])].slice(1).map((p,i)=>{
+  const from=path[i],divert=i===path.length-1,dist=miles(from,p);
+  cumulative+=dist;
+  const track=(bearing(from,p)-offset+360)%360;
+  const {odd,ft}=level(track,es,vfr,cruise);
+  const manualLevel=sector.value==='manual';
+  const height=manualLevel?el('manualFt').valueAsNumber:ft;
+  let altitude='—';
+  if(!divert&&!bad){
+   if(!(Number.isSafeInteger(height)&&height>0))warnings.add('Crucero pendiente o sin nivel compatible.');
+   else{
+    altitude=height+' ft';levels.add(altitude);
+    if(manualLevel&&height%2000!==(odd?1000:0)+(vfr?500:0))warnings.add('El crucero manual no coincide con la tabla en '+from[0]+' → '+p[0]+'.');
+    if(height>Math.min(cruise,vfr?18500:41000))warnings.add('Crucero superior al perfil estimado.');
+   }
+  }
+  const course=bad?'—':String(Math.round(track)%360).padStart(3,'0')+'°'+(mag?'M':'T');
+  return '<tr class="'+(divert?'divert':'')+'">'+[(divert?'ALT · ':'')+from[0]+' → '+p[0],course,nm(dist),altitude,duration(Math.round(dist*60/speed)),utc(Math.round(cumulative*60/speed)),validRate?kg(dist/speed*rate):'—'].map(v=>'<td>'+v+'</td>').join('')+'</tr>';
+ }).join('');
+ const cruiseText=levels.size===1?[...levels][0]:levels.size?'Por tramo':'Pendiente';
+ const count=id=>el(id).valueAsNumber>=0&&el(id).validity?.valid!==false?read(id):'—';
+ box.innerHTML='<div class="routeBar"><strong>04 · SKYLUXE / DESPACHO DE VUELO</strong><button type="button" id="printFlight">Imprimir / Guardar PDF</button></div>'+
+ '<small>SOLO SIMULACIÓN · '+read('flightId')+' · '+escapeText(plane.value)+' · '+rules.value+' · '+(mode.value==='manual'?'Ruta manual':'Ruta automática')+'</small>'+
+ '<h2>'+code(a)+' → '+code(b)+'</h2>'+point(a)[1]+' → '+point(b)[1]+
+ '<div class="stats">'+stat('Distancia',nm(d))+stat('Tiempo en vuelo',duration(mins))+stat('Despegue UTC',read('etd'))+stat('Llegada UTC',utc(mins))+stat('Crucero',cruiseText)+stat('Velocidad media',speed+' kt')+'</div>'+
+ '<strong>'+routeText+'</strong><div class="divert">'+(alt?'Alterno · '+code(b)+' → '+code(alt)+' · '+point(alt)[1]+' · '+nm(altMiles)+' · '+duration(Math.round(altMiles*60/speed)):'Sin alterno')+'</div>'+
+ '<div class="notice">'+[...warnings].map(w=>'<div>• '+w+'</div>').join('')+'</div>'+
+ '<div class="paperRoute">'+chart(data,alt).replaceAll('#ffcb78','#573000').replaceAll('#85e7dc','#007669').replaceAll('#071320','#ffffff')+'</div><h3>Registro de navegación</h3><div class="scroll"><table><thead><tr><th>Tramo</th><th>Derrota</th><th>Distancia</th><th>Crucero</th><th>Tiempo</th><th>ETA UTC</th><th>Consumo</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+ '<small>Derrota inicial '+(mag?'magnética':'verdadera')+' · Tabla '+(es?'española':'general')+' · Tiempos hh:mm sin viento. La fila ALT supone desvío inmediato desde el destino. Valores redondeados por tramo.</small>'+
+ '<h3>Combustible y carga</h3><div class="stats">'+stat('Ruta',validRate?kg(d/speed*rate):'—')+stat('Desvío',alt&&validRate?kg(altMiles/speed*rate):'—')+stat('Rodaje',kg(taxi))+stat('Reserva',kg(reserve))+stat('Total estimado',kg(need))+stat('A bordo',kg(stock))+stat('Pasajeros',count('pax'))+stat('Carga (kg)',count('bags'))+'</div>'+
+ '<small>Consumo medio '+(validRate?rate+' kg/h':'pendiente')+' · Sin contingencias ni verificación de peso y centrado.</small>'+
+ '<h3>Procedimientos y revisión previa</h3><div class="stats">'+stat('Salida',read('departureProc'))+stat('Llegada',read('arrivalProc'))+stat('Alterno',alt?read('alternateProc'):'—')+'</div>'+
+ '<div style="white-space:pre-wrap">'+read('remarks')+'</div><small>Revisa meteorología, NOTAM, pistas, mínimos, terreno y prestaciones en el simulador. Los datos introducidos no se validan automáticamente.</small>';
+ el('printFlight').onclick=()=>window.print();
 }
+for(const id of ['flightId','etd','pax','bags','departureProc','arrivalProc','alternateProc','remarks'])el(id).oninput=sheet;
 // Interpolar el arco de círculo máximo entre puntos del simulador.
 function arcPoints(a,b){
  const r=Math.PI/180,vec=([,,y,x])=>[Math.cos(y*r)*Math.cos(x*r),Math.cos(y*r)*Math.sin(x*r),Math.sin(y*r)];
@@ -288,6 +340,10 @@ function geography(data,alt){
  el('chart').hidden=true;
  map=L.map(box,{scrollWheelZoom:false,attributionControl:true});
  const active=map;
+ const pane=map.createPane('route');
+ pane.style.zIndex='450';pane.style.pointerEvents='none';
+ map.createPane('routeDots').style.zIndex='460';
+ const renderer=L.canvas({pane:'route',padding:.4});
  layers(active,[a,b,t].filter(Boolean));
  const tiles=el('terrain').checked?L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxNativeZoom:17,maxZoom:19,attribution:'© OpenStreetMap · SRTM · OpenTopoMap (CC-BY-SA)'}).addTo(map):L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
  let loaded=0;
@@ -295,14 +351,20 @@ function geography(data,alt){
  tiles.on('tileerror',()=>{if(map===active)el('mapNote').textContent='Cartografía incompleta · revisa la conexión.'});
  tiles.on('load',()=>{
   if(map!==active||loaded)return;
-  box.hidden=true;el('chart').hidden=false;
+  box.hidden=true;el('fitRoute').hidden=true;el('chart').hidden=false;
   el('mapNote').textContent='Mapa sin conexión · vista esquemática'
  });
  const primary=data.path.slice(1).flatMap((p,i)=>arcPoints(data.path[i],p)),alternate=t?arcPoints(b,t):[];
- map.fitBounds(L.latLngBounds([...primary,...alternate]),{padding:[42,44],maxZoom:12});
- const line=(path,color,dashArray,weight)=>L.polyline(path,{color,dashArray,weight,interactive:false}).addTo(map);
- line(primary,'#092344',null,7);
- line(primary,'#ffb32b',null,4);
+ const fit=()=>active.fitBounds(L.latLngBounds([...primary,...alternate]),{padding:[48,50],maxZoom:12});
+ fit();
+ el('fitRoute').hidden=false;el('fitRoute').onclick=fit;
+ if(typeof ResizeObserver!=='undefined'){
+  const observer=new ResizeObserver(()=>{if(map===active)active.invalidateSize()});
+  observer.observe(box);active.once('unload',()=>observer.disconnect());
+ }
+ const line=(path,color,dashArray,weight)=>L.polyline(path,{renderer,pane:'route',color,dashArray,weight,interactive:false,smoothFactor:0,lineCap:'round'}).addTo(map);
+ line(primary,'#092344',null,10);
+ line(primary,'#ffb32b',null,6);
  if(t){
   line(alternate,'#fff','10 7',7);
   line(alternate,'#007669','10 7',4);
@@ -310,7 +372,7 @@ function geography(data,alt){
  showChoices(map,data.path,t);
  for(const p of [...data.path,t].filter(Boolean)){
   const id=p[0];
-  L.circleMarker(xy(p),{radius:6,color:'#081828',weight:2,fillColor:p===t?'#48efd3':'#ffc04a',fillOpacity:1}).addTo(map).bindTooltip(id,{permanent:true,direction:p===a||p===t?'bottom':'top',className:'icaoTag',offset:[0,p===a||p===t?6:-6]}).bindPopup(p[1]);
+  L.circleMarker(xy(p),{pane:'routeDots',radius:7,color:'#081828',weight:2,fillColor:p===t?'#48efd3':'#ffc04a',fillOpacity:1}).addTo(map).bindTooltip(id,{permanent:true,direction:p===a||p===t?'bottom':'top',className:'icaoTag',offset:[0,p===a||p===t?6:-6]}).bindPopup(p[1]);
  }
 }
 let tripHours=null,overlay=null;
@@ -320,7 +382,7 @@ function fuel(){
  const total=Math.ceil(tripHours*rate+reserve+taxi);
  el('balance').textContent=!tripHours?'Selecciona una ruta.':inputs.some(i=>!(i.valueAsNumber>=0))||!rate?'Completa los cuatro campos con el consumo medio de tu avión.':'Ruta + alterno + reserva + rodaje ≈ '+total+' kg · '+(stock<total?'Faltan '+Math.ceil(total-stock):'Sobran '+Math.floor(stock-total))+' kg. Sin viento ni contingencias.';
 }
-inputs.forEach(i=>i.oninput=fuel);
+inputs.forEach(i=>i.oninput=()=>{fuel();sheet()});
 plane.addEventListener('change',()=>inputs.forEach(i=>i.value=''));
 for(const id of ['terrain','fir','rwy'])el(id).onchange=render;
 el('overlay').onchange=async e=>{
@@ -390,7 +452,7 @@ function render(){
  if(map){map.remove();map=null}
  el('customLevel').hidden=sector.value!=='manual';
  const a=dep.dataset.airport,b=arr.dataset.airport;
- tripHours=null;fuel();
+ current=null;sheet();tripHours=null;fuel();
  if(!a||!b){plan.textContent='Selecciona origen y destino para ver el despacho.';return}
  if(a===b){plan.textContent='Elige un destino distinto del origen.';return}
  const pair=[a,b].sort().join('|');
@@ -411,14 +473,21 @@ function render(){
  const mins=Math.round(d*60/speed);
  const cruise=Math.min(cap,d*.8/gradient*1000);
  const button=(key,i,active,title,subtitle)=>'<button data-airport="'+alts[i].n+'" data-'+key+'="'+i+'" aria-pressed="'+active+'">'+title+'<small>'+subtitle+'</small></button>';
- plan.innerHTML='<div id="deck"><div class="mapFrame"><div id="geo" hidden></div><div id="chart">'+chart(data,alt)+'</div><small id="mapNote"></small><small class="legend22"><b style="color:#ffb32b">━━ Ruta principal</b> · <b style="color:#85e7dc">┄┄ Destino a alterno</b></small></div><div><h3>Ruta al destino · '+nm(d)+'</h3><div style="overflow-wrap:anywhere;color:#ffcb78">'+routeText+'</div>'+
+ plan.innerHTML='<div class="routeBar"><strong>'+routeText+'</strong><span>'+nm(d)+' · '+duration(mins)+'</span><button type="button" id="fitRoute" hidden>Centrar ruta</button><a href="#ofp">Ver despacho ↓</a></div><div id="deck"><div class="mapFrame"><div id="geo" hidden></div><div id="chart">'+chart(data,alt)+'</div><small id="mapNote"></small><small class="legend22"><b style="color:#ffb32b">━━ Ruta principal</b> · <b style="color:#85e7dc">┄┄ Destino a alterno</b></small></div><div>'+
  (!alt&&!pending.has('VFR')?'<small>Sin alternos disponibles a menos de 150 NM del destino.</small>':'')+
- '<h3>Posibles alternos desde '+code(b)+'</h3><small>'+(pending.has('VFR')?'Buscando aeropuertos cercanos…':extra.size?'Catálogo y OurAirports · comprueba pistas y condiciones.':'Solo catálogo local · cobertura limitada.')+'</small><div class="dalt">'+alts.map(({n,d},i)=>button('alt',i,index===i,code(n),point(n)[1]+'<br>'+nm(d))).join('')+'</div><div id="brief" aria-live="polite">'+(alt?code(b)+' → ALT '+code(alt):code(b)+' · Sin alterno')+'<br>'+nm(d)+' · '+Math.floor(mins/60)+' h '+String(mins%60).padStart(2,'0')+' min<br>'+(d+altMiles>range?'Fuera del alcance estimado con alterno. Cambia de avión o añade una escala.':levels(a,b,path,cruise))+'</div><small>Tiempo estimado sobre la ruta elegida a '+speed+' kt de media, sin alterno. El perfil reserva un 20 % del trayecto para crucero y estima '+gradient+' NM por cada 1000 ft de subida y bajada combinadas.</small></div></div>';
+ '<h3>Posibles alternos desde '+code(b)+'</h3><small>'+(pending.has('VFR')?'Buscando aeropuertos cercanos…':extra.size?'Catálogo y OurAirports · comprueba pistas y condiciones.':'Solo catálogo local · cobertura limitada.')+'</small><div class="dalt">'+alts.map(({n,d},i)=>button('alt',i,index===i,code(n),point(n)[1]+'<br>'+nm(d))).join('')+'</div><div id="brief">'+(alt?code(b)+' → ALT '+code(alt)+' · '+nm(altMiles):'Sin alterno')+'</div></div></div>';
+ if(lastRoute&&lastRoute!==a+'|'+b){
+  for(const key of ['departureProc','arrivalProc','remarks','alternateProc'])el(key).value='';
+ }
+ if(lastAlternate&&lastAlternate!==alt)el('alternateProc').value='';
+ lastRoute=a+'|'+b;lastAlternate=alt;
+ current={a,b,path,alt,d,altMiles,cruise,speed,range,mins,routeText,data};
+ sheet();
  tripHours=alt?(d+altMiles)/speed:null;fuel();if(!alt)el('balance').textContent='Sin alterno cercano para calcular el combustible total.';
  const frame=plan.querySelector('.mapFrame');
- frame.insertAdjacentHTML('beforeend','<small id="firNote"></small><small id="stripNote"></small><div class="resources"></div>');
+ frame.insertAdjacentHTML('beforeend','<small id="firNote"></small><small id="stripNote"></small><details class="resources"><summary>Cartas y mínimos</summary><div class="linksOFP"></div></details>');
  const dest=point(b);
- frame.querySelector('.resources').innerHTML='<h3>Cartas y mínimos</h3>'+[a,b,alt].filter(Boolean).map(n=>'<a target="_blank" rel="noopener" href="https://ourairports.com/airports/'+code(n)+'/">'+code(n)+' ↗</a>').join(' · ')+'<br><a target="_blank" rel="noopener" href="https://skyvector.com/?ll='+dest.slice(2).join(',')+'&chart=302&zoom=3">Aerovías IFR · SkyVector ↗</a> · <a target="_blank" rel="noopener" href="https://aip.enaire.es/aip/aip-es.html">España · AIP ENAIRE ↗</a><small>Consulta ENR 2 para espacios, ENR 3 para rutas y AD 2 para pistas y cartas de aproximación. Busca DA/H o MDA/H según procedimiento y categoría.</small>';
+ frame.querySelector('.linksOFP').innerHTML=[a,b,alt].filter(Boolean).map(n=>'<a target="_blank" rel="noopener" href="https://ourairports.com/airports/'+code(n)+'/">'+code(n)+' ↗</a>').join(' · ')+'<br><a target="_blank" rel="noopener" href="https://skyvector.com/?ll='+dest.slice(2).join(',')+'&chart=302&zoom=3">Aerovías IFR · SkyVector ↗</a> · <a target="_blank" rel="noopener" href="https://aip.enaire.es/aip/aip-es.html">España · AIP ENAIRE ↗</a><small>Consulta ENR 2 para espacios, ENR 3 para rutas y AD 2 para pistas y cartas de aproximación. Busca DA/H o MDA/H según procedimiento y categoría.</small>';
  geography(data,alt);
 }
 plan.onclick=e=>{
